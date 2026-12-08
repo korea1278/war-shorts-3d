@@ -21,9 +21,13 @@ on:
       chunks:
         description: "나눌 서버 수"
         default: "6"
+      from_run:
+        description: "이전 실행 번호(run id) — 넣으면 렌더 없이 그 실행의 프레임으로 이어 붙이기만"
+        default: ""
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: render-3d-${{ github.event.inputs.shot }}
@@ -42,6 +46,7 @@ jobs:
 
   render:
     needs: plan
+    if: github.event.inputs.from_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -73,14 +78,19 @@ jobs:
 
   merge:
     needs: render
+    if: always() && (needs.render.result == 'success' || github.event.inputs.from_run != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: ffmpeg 설치
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - uses: actions/download-artifact@v4
         with:
           pattern: frames-*
           path: out/frames
           merge-multiple: true
+          run-id: ${{ github.event.inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: MP4로 이어 붙이기 + 미리보기
         run: |
           S=${{ github.event.inputs.shot }}
