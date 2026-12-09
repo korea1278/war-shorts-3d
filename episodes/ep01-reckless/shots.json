@@ -1,0 +1,97 @@
+{
+ "fps": 30,
+ "total_frames": 2054,
+ "shots": [
+  {
+   "key": "00_hook_charge",
+   "shot": "hook_charge",
+   "frames": 114,
+   "start_frame": 0,
+   "first_line": 0
+  },
+  {
+   "key": "01_racetrack",
+   "shot": "racetrack",
+   "frames": 138,
+   "start_frame": 114,
+   "first_line": 1
+  },
+  {
+   "key": "02_stable",
+   "shot": "stable",
+   "frames": 247,
+   "start_frame": 252,
+   "first_line": 3
+  },
+  {
+   "key": "03_crutch",
+   "shot": "crutch",
+   "frames": 118,
+   "start_frame": 499,
+   "first_line": 5
+  },
+  {
+   "key": "04_loaded",
+   "shot": "loaded",
+   "frames": 90,
+   "start_frame": 617,
+   "first_line": 6
+  },
+  {
+   "key": "05_outpost_wide",
+   "shot": "outpost_wide",
+   "frames": 122,
+   "start_frame": 707,
+   "first_line": 7
+  },
+  {
+   "key": "06_climb_front",
+   "shot": "climb_front",
+   "frames": 137,
+   "start_frame": 829,
+   "first_line": 8
+  },
+  {
+   "key": "07_climb_front2",
+   "shot": "climb_front2",
+   "frames": 79,
+   "start_frame": 966,
+   "first_line": 9
+  },
+  {
+   "key": "08_shells",
+   "shot": "shells",
+   "frames": 204,
+   "start_frame": 1045,
+   "first_line": 10
+  },
+  {
+   "key": "09_blast",
+   "shot": "blast",
+   "frames": 125,
+   "start_frame": 1249,
+   "first_line": 12
+  },
+  {
+   "key": "10_vest",
+   "shot": "vest",
+   "frames": 152,
+   "start_frame": 1374,
+   "first_line": 13
+  },
+  {
+   "key": "11_honor",
+   "shot": "honor",
+   "frames": 213,
+   "start_frame": 1526,
+   "first_line": 14
+  },
+  {
+   "key": "12_legend",
+   "shot": "legend",
+   "frames": 315,
+   "start_frame": 1739,
+   "first_line": 16
+  }
+ ]
+}
