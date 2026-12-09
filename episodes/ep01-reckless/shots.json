@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "total_frames": 1713,
+ "total_frames": 1711,
  "shots": [
   {
    "key": "00_hook_charge",
@@ -89,7 +89,7 @@
   {
    "key": "12_legend",
    "shot": "legend",
-   "frames": 280,
+   "frames": 278,
    "start_frame": 1433,
    "first_line": 16
   }
