@@ -1,0 +1,33 @@
+{
+  "id": "ep01-reckless",
+  "title": ["250달러에 팔린 [한국 말]이", "미 해병대 {영웅}이 된 사연"],
+  "voice": "0mlAtfsvMzFpppUuNWkV",
+  "model": "eleven_v3",
+  "tail": 1.6,
+  "bgm": [["drone", 0], ["tension", "L7"], ["somber", "L13"]],
+  "lines": [
+    {"say": "미국 해병대에는 계급장을 단 한국 말이 있었습니다.", "shot": "hook_charge",
+     "fx": [{"type": "artillery", "at": 0.15}]},
+    {"say": "이름은 레클리스.", "shot": "racetrack", "ov": [{"type": "tag", "text": "레클리스 | 한국 경주마"}]},
+    {"say": "원래는 서울 경마장의 경주마였죠."},
+    {"say": "천구백오십이 년 시월 한 한국 소년이 이 말을 미 해병대에 팝니다.", "t": "1952년 10월 한 한국 소년이 이 말을 미 해병대에 팝니다.", "shot": "stable",
+     "ov": [{"type": "tag", "text": "1952년 10월 | 서울"}]},
+    {"say": "값은 이백오십 달러.", "t": "값은 250달러.", "ov": [{"type": "count", "from": 0, "to": 250, "pre": "$", "suf": ""}]},
+    {"say": "다리를 잃은 누이에게 의족을 사 주려고요.", "shot": "crutch", "fx": [{"type": "heartbeat", "at": 0.2}]},
+    {"say": "해병대가 맡긴 일은 포탄 나르기였습니다.", "shot": "loaded", "ov": [{"type": "tag", "text": "임무 | 포탄 운반"}]},
+    {"say": "그리고 천구백오십삼 년 삼월 베가스 전초 전투.", "t": "그리고 1953년 3월 베가스 전초 전투.", "shot": "outpost_wide",
+     "ov": [{"type": "tag", "text": "1953년 3월 | 베가스 전초"}], "fx": [{"type": "artillery", "at": 0.3}, {"type": "artillery", "at": 0.8}]},
+    {"say": "포탄이 쏟아지는 비탈길을 레클리스는 혼자 오르내렸습니다.", "shot": "climb_front", "fx": [{"type": "artillery", "at": 0.5}]},
+    {"say": "하루에만 쉰한 번.", "t": "하루에만 51번.", "shot": "climb_front2", "ov": [{"type": "count", "from": 1, "to": 51, "suf": "번"}]},
+    {"say": "등에 실어 나른 포탄은 삼백팔십육 발이었죠.", "t": "등에 실어 나른 포탄은 386발이었죠.", "shot": "shells",
+     "ov": [{"type": "count", "from": 0, "to": 386, "suf": "발"}]},
+    {"say": "무게로 치면 사 톤이 넘습니다.", "t": "무게로 치면 4톤이 넘습니다.", "ov": [{"type": "punch", "text": "4톤+"}]},
+    {"say": "파편에 두 번이나 다쳤는데도 멈추지 않았거든요.", "shot": "blast",
+     "ov": [{"type": "punch", "text": "부상 2회", "color": "red"}], "fx": [{"type": "artillery", "at": 0.12}]},
+    {"say": "해병들은 자기 방탄조끼를 벗어 레클리스를 덮어 주기도 했습니다.", "shot": "vest"},
+    {"say": "전쟁이 끝나고 레클리스는 정식으로 하사 계급을 받습니다.", "shot": "honor", "ov": [{"type": "tag", "text": "미 해병대 | 하사"}]},
+    {"say": "받은 훈장은 열 개가 넘었죠.", "t": "받은 훈장은 10개가 넘었죠.", "ov": [{"type": "count", "from": 0, "to": 10, "suf": "개+"}]},
+    {"say": "가난한 한국 소년의 말이 미국 해병대의 전설이 된 겁니다.", "shot": "legend", "ov": [{"type": "punch", "text": "한국 말 → 전설"}]},
+    {"say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.", "ov": [{"type": "cta"}]}
+  ]
+}

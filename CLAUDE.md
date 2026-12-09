@@ -9,6 +9,15 @@
 - `assets/models/` 3D 모델 (출처는 `LICENSES.md` — CC0·상업 이용 가능한 것만)
 - Actions `render-3d.yml` (입력 shot·frames·samples·res·chunks): 여러 서버가 프레임을 나눠 렌더 → MP4 → Releases, 미리보기 시트 `previews/<shot>/sheet.jpg` 커밋
 
+## 쇼츠 한 편 만들기 (Actions `make-short.yml`, 입력 episode)
+1. `episodes/<ep>/script.json` — 문장(`say` 나레이션 한글 발음 · `t` 자막 숫자 표기) · 장면(`shot`) · 화면 글자(`ov`: tag·count·punch·cta) · 효과음(`fx`) · 배경음악 구간(`bgm`)
+2. prep: `pipeline/tts.py`(일레븐랩스 통파일 1회 호출 + 문장 시각, 말발굽 효과음 1회 생성) → `pipeline/plan.py`(문장 시각 → 장면 프레임 수 → 서버 토막 목록)
+3. render: 서버 최대 20대가 토막(기본 30프레임)씩 Cycles 렌더
+4. assemble: `pipeline/assemble.py` — 조각 이어 붙이기 + ASS 자막(Pretendard Black, 위 제목 띠·날짜 태그·숫자 카운터·펀치·구독 카드) + 소리(나레이션 기준 배경음악 -24dB · 바람 -32 · 말발굽 -25 · 포성 -24 · 스윕 -28, 마지막 -15 LUFS) → Releases
+- 렌더는 끝났는데 합치기만 실패하면 입력 `from_run`에 그 실행 번호를 넣어 다시 돌림 (프레임 재사용)
+- ⚠️ **모든 장면에서 말의 앞모습이 보이게** (2026-12-09 사용자 지시 — 뒷모습은 이탈): 달리는 말은 +Y로, 카메라는 말 앞(+Y)에. 서 있는 말은 z 180도 돌려 카메라 쪽을 보게
+- 말 모델에 서 있는 자세가 없음 → 서 있는 장면은 달리기 13프레임 자세(`pose_frame=13`)를 굳히고 문·모래주머니로 다리를 가림
+
 ## 블렌더
 - pip 패키지 `bpy==4.5.*` (Python 3.11). 블렌더 프로그램 설치 없음
 - 세션에서 시험: `uv venv -p 3.11` + `bpy==4.5.*` → `python blender/render_shot.py -- climb out --still 1,60 --res 25 --samples 16`

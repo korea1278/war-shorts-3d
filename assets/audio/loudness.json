@@ -1,0 +1,10 @@
+{
+ "_note": "격전의 지도(war-docu) 공용 음원 복사본의 통합 음량(LUFS)",
+ "drone": -13.8,
+ "tension": -16.1,
+ "somber": -13.6,
+ "sfx_artillery_far": -11.9,
+ "sfx_wind": -19.4,
+ "sfx_whoosh": -11.9,
+ "sfx_heartbeat": -17.6
+}
