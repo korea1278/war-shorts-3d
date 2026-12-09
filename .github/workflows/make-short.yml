@@ -108,15 +108,18 @@ jobs:
           run-id: ${{ github.event.inputs.from_run || github.run_id }}
           github-token: ${{ github.token }}
       - name: 소리·자막 합치기
+        id: asm
         run: python pipeline/assemble.py ${{ github.event.inputs.episode }} out/frames out/final
       - name: 미리보기 시트 커밋
+        continue-on-error: true
         run: |
           E=${{ github.event.inputs.episode }}
           mkdir -p previews/$E && cp out/final/sheet.jpg previews/$E/sheet.jpg && cp out/final/$E.srt previews/$E/
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add previews; git commit -q -m "미리보기: $E" || true
-          git pull -q --rebase && git push -q
+          git pull -q --rebase origin main && git push -q origin HEAD:main
       - name: Releases 업로드
+        if: always() && steps.asm.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
