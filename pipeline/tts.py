@@ -44,6 +44,39 @@ def hooves():
     print("말발굽 효과음 생성", flush=True)
 
 
+def tighten(adir, spans, keep=0.32, min_sil=0.4):
+    """문장 사이 긴 쉼(0.4초 넘는 무음)을 0.32초로 줄여 쇼츠 길이를 줄이고, 문장 시각도 같이 옮긴다"""
+    raw = os.path.join(adir, "narration_raw.mp3")
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", raw, "-af", "silencedetect=noise=-38dB:d=0.25", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    import re
+    st = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r)]
+    en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r)]
+    cuts = []  # (자를 시작, 자를 끝)
+    for a, b in zip(st, en):
+        if b - a > min_sil:
+            m = (a + b) / 2
+            cuts.append((m - (b - a) / 2 + keep / 2, m + (b - a) / 2 - keep / 2))
+    def remap(t):
+        out = t
+        for a, b in cuts:
+            if t >= b:
+                out -= (b - a)
+            elif t > a:
+                out -= (t - a)
+        return round(max(0.0, out), 3)
+    keeps, cur = [], 0.0
+    for a, b in cuts:
+        keeps.append((cur, a)); cur = b
+    keeps.append((cur, None))
+    parts = "".join(f"[0:a]atrim={a:.3f}" + (f":{b:.3f}" if b else "") + f",asetpts=PTS-STARTPTS[p{i}];" for i, (a, b) in enumerate(keeps))
+    filt = parts + "".join(f"[p{i}]" for i in range(len(keeps))) + f"concat=n={len(keeps)}:v=0:a=1[o]"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-filter_complex", filt, "-map", "[o]", "-b:a", "192k",
+                    os.path.join(adir, "narration.mp3")], check=True)
+    print(f"쉼 줄이기: {len(cuts)}곳, {sum(b - a for a, b in cuts):.1f}초 단축", flush=True)
+    return [{"start": remap(x["start"]), "end": remap(x["end"])} for x in spans]
+
+
 def main(ep):
     d = os.path.join(ROOT, "episodes", ep)
     sc = json.load(open(os.path.join(d, "script.json"), encoding="utf-8"))
@@ -53,8 +86,14 @@ def main(ep):
     adir = os.path.join(d, "audio")
     os.makedirs(adir, exist_ok=True)
     tpath = os.path.join(d, "timing.json")
-    if os.path.exists(tpath) and json.load(open(tpath)).get("sig") == sig and os.path.exists(os.path.join(adir, "narration.mp3")):
+    raw = os.path.join(adir, "narration_raw.mp3")
+    old = json.load(open(tpath)) if os.path.exists(tpath) else {}
+    if old.get("sig") == sig and not os.path.exists(raw) and os.path.exists(os.path.join(adir, "narration.mp3")):
+        os.rename(os.path.join(adir, "narration.mp3"), raw)  # 예전 실행이 만든 원본
+        old["raw_lines"] = old.get("raw_lines") or old["lines"]
+    if old.get("sig") == sig and os.path.exists(raw):
         print("나레이션 그대로 사용 (대본 변경 없음)", flush=True)
+        spans = old["raw_lines"]
     else:
         if not KEY:
             raise SystemExit("ELEVENLABS_API_KEY 가 없습니다 (저장소 Settings → Secrets)")
@@ -63,7 +102,7 @@ def main(ep):
                  {"text": text, "model_id": sc["model"], "voice_settings": st},
                  params={"output_format": "mp3_44100_128"})
         js = r.json()
-        open(os.path.join(adir, "narration.mp3"), "wb").write(base64.b64decode(js["audio_base64"]))
+        open(raw, "wb").write(base64.b64decode(js["audio_base64"]))
         al = js.get("normalized_alignment") or js["alignment"]
         chars, t0s, t1s = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
         # 글자 위치 → 문장 경계 (공백 1칸으로 이어 붙였으므로 누적 길이로 찾음)
@@ -76,12 +115,14 @@ def main(ep):
             e = min(len(chars) - 1, k + len(ln) - 1)
             spans.append({"start": round(t0s[k], 3), "end": round(t1s[e], 3)})
             pos = e + 1
-        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                    os.path.join(adir, "narration.mp3")], capture_output=True, text=True).stdout.strip())
-        json.dump({"sig": sig, "audio_sec": round(dur, 3), "lines": spans,
-                   "total": round(max(dur, spans[-1]["end"]) + float(sc.get("tail", 1.5)), 3)},
-                  open(tpath, "w"), ensure_ascii=False, indent=1)
-        print("나레이션 생성", round(dur, 2), "초", flush=True)
+        print("나레이션 생성", flush=True)
+    lines_t = tighten(adir, spans)
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                os.path.join(adir, "narration.mp3")], capture_output=True, text=True).stdout.strip())
+    json.dump({"sig": sig, "audio_sec": round(dur, 3), "lines": lines_t, "raw_lines": spans,
+               "total": round(max(dur, lines_t[-1]["end"]) + float(sc.get("tail", 1.5)), 3)},
+              open(tpath, "w"), ensure_ascii=False, indent=1)
+    print("나레이션 길이", round(dur, 2), "초", flush=True)
     hooves()
 
 
