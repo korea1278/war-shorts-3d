@@ -227,8 +227,12 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
     for k, (name, t0) in enumerate(bg):
         t1 = bg[k + 1][1] + 1.0 if k + 1 < len(bg) else total
         add(os.path.join(AUD, f"{name}.mp3"), f"b{k}", (L - 24) - loud[name], t0, t1, loop=True, fade=1.2)
-    # 바람 소리 앰비언스 (-32dB)
-    add(os.path.join(AUD, "sfx_wind.mp3"), "wind", (L - 32) - loud["sfx_wind"], 0, total, loop=True, fade=1.5)
+    # 바탕 소리 앰비언스 (-32dB) — 대본 ambience (기본 바람, 2편은 바다)
+    amb = os.path.join(AUD, f"sfx_{sc.get('ambience', 'wind')}.mp3")
+    if not os.path.exists(amb):
+        amb = os.path.join(AUD, "sfx_wind.mp3")
+    al = loud.get(os.path.basename(amb)[:-4]) or lufs(amb)
+    add(amb, "wind", (L - 30) - al, 0, total, loop=True, fade=1.5)
     # 말발굽: 달리는 장면 동안 (-25dB)
     hp = os.path.join(AUD, "sfx_hooves.mp3")
     if os.path.exists(hp):

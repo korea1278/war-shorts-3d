@@ -656,3 +656,278 @@ def dof(cam, obj, fstop=2.8):
     cam.data.dof.use_dof = True
     cam.data.dof.focus_object = obj
     cam.data.dof.aperture_fstop = fstop
+
+
+# ---------- 2편 메러디스 빅토리호 (배·바다·피란민·눈·기뢰) ----------
+def ocean(size=600, wave=1.0, choppy=1.2, frames=300, color=(0.008, 0.016, 0.022), res=12, spatial=80):
+    """바다 — 블렌더 오션 모디파이어(시간 = 프레임/30)"""
+    bpy.ops.mesh.primitive_plane_add(size=size)
+    o = bpy.context.object
+    o.name = "Ocean"
+    m = o.modifiers.new("ocean", "OCEAN")
+    m.resolution = res
+    m.spatial_size = spatial
+    m.wave_scale = wave
+    m.choppiness = choppy
+    m.repeat_x = m.repeat_y = max(1, int(size / spatial))
+    m.size = 1.0
+    m.time = 0.0
+    m.keyframe_insert("time", frame=1)
+    m.time = frames / 30.0
+    m.keyframe_insert("time", frame=frames + 1)
+    for fc in o.animation_data.action.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+    mt = bpy.data.materials.new("Sea")
+    mt.use_nodes = True
+    p = mt.node_tree.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (*color, 1)
+    p.inputs["Roughness"].default_value = 0.08
+    p.inputs["Specular IOR Level"].default_value = 0.6
+    o.data.materials.append(mt)
+    bpy.ops.object.shade_smooth()
+    return o
+
+
+def victory_ship(loc=(0, 0, 0), heading=0.0, lit=True, crowd=0, scale=1.0):
+    """빅토리급 화물선 (길이 139m · 폭 19m) — 뱃머리가 +Y. crowd>0이면 갑판에 피란민"""
+    import bmesh
+    L, B, D = 139 * scale, 19 * scale, 11 * scale
+    root = bpy.data.objects.new("Ship", None)
+    bpy.context.collection.objects.link(root)
+    hull_m = mat("Hull", (0.13, 0.14, 0.15), rough=0.55, metal=0.3)
+    deck_m = mat("Deck", (0.14, 0.11, 0.08), rough=0.85)
+    sup_m = mat("Super", (0.32, 0.33, 0.33), rough=0.6)
+    win_m = mat("Window", (1, 0.8, 0.5), emit=(1.0, 0.75, 0.45), emit_strength=6 if lit else 0)
+    # 선체: 단면을 늘어놓아 뱃머리는 뾰족·위로 들리게, 고물은 둥글게
+    bm = bmesh.new()
+    rings = []
+    n = 24
+    for i in range(n + 1):
+        t = i / n  # 0 = 고물, 1 = 뱃머리
+        y = (t - 0.5) * L
+        if t > 0.78:
+            w = B / 2 * max(0.04, 1 - ((t - 0.78) / 0.22) ** 1.6)
+            y += (t - 0.78) / 0.22 * 4 * scale
+        elif t < 0.08:
+            w = B / 2 * (0.75 + 0.25 * t / 0.08)
+        else:
+            w = B / 2
+        sheer = (max(0, t - 0.7) * 6 + max(0, 0.15 - t) * 6) * scale
+        ring = [bm.verts.new((-w, y, -D * 0.6)), bm.verts.new((-w * 1.0, y, D * 0.4 + sheer)),
+                bm.verts.new((w * 1.0, y, D * 0.4 + sheer)), bm.verts.new((w, y, -D * 0.6))]
+        rings.append(ring)
+    for a, b in zip(rings[:-1], rings[1:]):
+        for k in range(4):
+            bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    me = bpy.data.meshes.new("HullMesh")
+    bm.to_mesh(me)
+    hull = bpy.data.objects.new("Hull", me)
+    bpy.context.collection.objects.link(hull)
+    hull.data.materials.append(hull_m)
+    hull.parent = root
+    # 갑판
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -0.02 * L, D * 0.4 + 0.05))
+    deck = bpy.context.object
+    deck.scale = (B * 0.96, L * 0.8, 1)
+    deck.data.materials.append(deck_m)
+    deck.parent = root
+
+    def box(x, y, z, sx, sy, sz, m_):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z))
+        o = bpy.context.object
+        o.scale = (sx, sy, sz)
+        o.data.materials.append(m_)
+        o.parent = root
+        return o
+    top = D * 0.4
+    # 가운데 선교(조타실)·굴뚝
+    box(0, -0.05 * L, top + 4 * scale, B * 0.8, 18 * scale, 8 * scale, sup_m)
+    box(0, -0.03 * L, top + 9.5 * scale, B * 0.6, 8 * scale, 3 * scale, sup_m)
+    for wx in range(-3, 4):
+        box(wx * 2.2 * scale, -0.03 * L + 4.05 * scale, top + 9.8 * scale, 1.4 * scale, 0.1, 1.2 * scale, win_m)
+    for wx in range(-4, 5):
+        box(wx * 1.9 * scale, -0.05 * L + 9.05 * scale, top + 5.0 * scale, 1.1 * scale, 0.1, 0.9 * scale, win_m)
+    bpy.ops.mesh.primitive_cylinder_add(radius=2.2 * scale, depth=9 * scale, location=(0, -0.11 * L, top + 12 * scale))
+    f = bpy.context.object
+    f.data.materials.append(mat("Funnel", (0.08, 0.08, 0.08), rough=0.5))
+    f.parent = root
+    # 화물창 덮개 5개 + 기둥(마스트)·붐
+    for y in (0.36, 0.24, 0.12, -0.24, -0.34):
+        box(0, y * L, top + 0.7 * scale, B * 0.45, 9 * scale, 1.4 * scale, deck_m)
+    pole_m = mat("Mast", (0.25, 0.25, 0.24), rough=0.5, metal=0.4)
+    for y in (0.3, 0.18, -0.29):
+        for sx in (-1, 1):
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.35 * scale, depth=14 * scale,
+                                                location=(sx * 3 * scale, y * L, top + 7 * scale))
+            c = bpy.context.object
+            c.data.materials.append(pole_m)
+            c.parent = root
+    # 돛대 꼭대기 불빛
+    if lit:
+        bpy.ops.object.light_add(type="POINT", location=(0, -0.03 * L, top + 14 * scale))
+        l_ = bpy.context.object
+        l_.data.energy = 3000 * scale
+        l_.data.color = (1.0, 0.8, 0.55)
+        l_.parent = root
+    if crowd:
+        crowd_on(deck, crowd)
+    if lit:  # 갑판을 비추는 작업등 (피란민이 보이게)
+        for y in (0.3, 0.12, -0.25):
+            bpy.ops.object.light_add(type="AREA", location=(0, y * L, top + 12 * scale))
+            a = bpy.context.object
+            a.data.energy = 2500 * scale
+            a.data.size = 14 * scale
+            a.data.color = (1.0, 0.82, 0.6)
+            a.parent = root
+    root.location = loc
+    root.rotation_euler = (0, 0, heading)
+    return root, deck
+
+
+def _people_collection():
+    """피란민 모양 4가지 (흰 옷·검은 겉옷·봇짐 진 사람·갈색 옷) — 인스턴스로 수천 명을 가볍게"""
+    col = bpy.data.collections.get("People")
+    if col:
+        return col
+    col = bpy.data.collections.new("People")
+    bpy.context.scene.collection.children.link(col)
+    colors = [(0.55, 0.53, 0.48), (0.08, 0.08, 0.09), (0.22, 0.18, 0.14), (0.4, 0.36, 0.3)]
+    skin = mat("Skin", (0.45, 0.32, 0.24), rough=0.7)
+    for i, c in enumerate(colors):
+        cm = mat(f"Cloth{i}", c, rough=0.9)
+        objs = []
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.22, depth=1.35, location=(0, 0, 0.68))
+        objs.append(bpy.context.object); objs[-1].data.materials.append(cm)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.13, location=(0, 0, 1.48))
+        objs.append(bpy.context.object); objs[-1].data.materials.append(skin)
+        if i == 2:
+            bpy.ops.mesh.primitive_cube_add(size=0.4, location=(0, -0.22, 1.0))
+            objs.append(bpy.context.object); objs[-1].data.materials.append(mat("Bundle", (0.6, 0.55, 0.42), rough=0.9))
+        if i == 0:  # 머릿수건
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.15, location=(0, 0, 1.52))
+            objs.append(bpy.context.object); objs[-1].scale = (1, 1, 0.6); objs[-1].data.materials.append(cm)
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.join()
+        person = bpy.context.object
+        person.name = f"Person{i}"
+        for c_ in list(person.users_collection):
+            c_.objects.unlink(person)
+        col.objects.link(person)
+    # 원본 묶음은 화면에 안 보이게 (인스턴스만 보임)
+    lc = bpy.context.view_layer.layer_collection.children[col.name]
+    lc.exclude = True
+    return col
+
+
+def crowd_on(surface, count=3000, seed=1, scale=1.0):
+    """표면 위에 피란민을 빽빽이 세움 (털 파티클 + 인스턴스, 결정론적)"""
+    col = _people_collection()
+    ps = surface.modifiers.new("crowd", "PARTICLE_SYSTEM").particle_system
+    ps.seed = seed
+    st = ps.settings
+    st.type = "HAIR"
+    st.count = count
+    st.hair_length = 1.0
+    st.use_advanced_hair = True
+    st.render_type = "COLLECTION"
+    st.instance_collection = col
+    st.use_collection_pick_random = True
+    st.particle_size = 1.35 * scale
+    st.size_random = 0.25
+    st.use_rotations = True
+    st.rotation_mode = "NONE"  # 사람이 똑바로 서게 (GLOB_Z 등은 눕혀 버림)
+    st.phase_factor_random = 0.0
+    st.distribution = "JIT"
+    st.emit_from = "FACE"
+    return ps
+
+
+def snow(center=(0, 0, 0), size=(40, 40, 30), n=2500, frames=300, speed=1.2, seed=3):
+    """내리는 눈 — 작은 점들이 담긴 물체 두 개를 위아래로 이어 붙여 아래로 흘려 보냄 (반복, 결정론적)"""
+    import random
+    import bmesh
+    rnd = random.Random(seed)
+    m_ = mat("Snow", (1, 1, 1), rough=0.5, emit=(0.9, 0.93, 1.0), emit_strength=0.6)
+    out = []
+    for k in range(2):
+        bm = bmesh.new()
+        for i in range(n):
+            x, y, z = rnd.uniform(-size[0] / 2, size[0] / 2), rnd.uniform(-size[1] / 2, size[1] / 2), rnd.uniform(0, size[2])
+            r = rnd.uniform(0.025, 0.06)
+            bmesh.ops.create_icosphere(bm, subdivisions=0, radius=r,
+                                       matrix=__import__("mathutils").Matrix.Translation((x, y, z)))
+        me = bpy.data.meshes.new("SnowMesh")
+        bm.to_mesh(me)
+        o = bpy.data.objects.new("Snow", me)
+        bpy.context.collection.objects.link(o)
+        o.data.materials.append(m_)
+        o.visible_shadow = False
+        fall = speed * frames / 30
+        z0 = center[2] + k * size[2]
+        o.location = (center[0], center[1], z0)
+        o.keyframe_insert("location", frame=1)
+        o.location = (center[0] + fall * 0.15, center[1], z0 - fall)
+        o.keyframe_insert("location", frame=frames)
+        for fc in o.animation_data.action.fcurves:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+        out.append(o)
+    return out
+
+
+def sea_mine(loc, scale=1.0):
+    """떠 있는 기뢰 — 뿔 달린 쇠공"""
+    m_ = mat("Mine", (0.06, 0.06, 0.055), rough=0.45, metal=0.8)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.6 * scale, location=loc)
+    b = bpy.context.object
+    b.data.materials.append(m_)
+    bpy.ops.object.shade_smooth()
+    import mathutils
+    for d in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0.7, 0.7, 0.3), (-0.7, 0.7, 0.3), (0.7, -0.7, 0.3), (-0.7, -0.7, 0.3)]:
+        v = mathutils.Vector(d).normalized()
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.06 * scale, depth=0.35 * scale,
+                                            location=mathutils.Vector(loc) + v * 0.68 * scale)
+        h = bpy.context.object
+        h.rotation_euler = v.to_track_quat("Z", "Y").to_euler()
+        h.data.materials.append(m_)
+        h.parent = b
+        h.matrix_parent_inverse = b.matrix_world.inverted()
+    # 물결 따라 살짝 흔들림
+    for f, z in [(1, 0), (45, 0.25), (90, 0), (135, 0.25), (180, 0), (225, 0.25), (270, 0)]:
+        b.location = (loc[0], loc[1], loc[2] + z * scale)
+        b.keyframe_insert("location", frame=f)
+    return b
+
+
+def searchlight(loc, target, energy=60000, color=(0.9, 0.95, 1.0), size_deg=8):
+    import mathutils
+    bpy.ops.object.light_add(type="SPOT", location=loc)
+    s = bpy.context.object
+    s.data.energy = energy
+    s.data.color = color
+    s.data.spot_size = math.radians(size_deg)
+    s.data.spot_blend = 0.4
+    d = mathutils.Vector(target) - mathutils.Vector(loc)
+    s.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return s
+
+
+def bundle(loc, color=(0.85, 0.82, 0.74)):
+    """포대기에 싸인 아기"""
+    cloth = mat("Swaddle", color, rough=0.95)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.18, location=loc)
+    b = bpy.context.object
+    b.scale = (1.0, 1.7, 0.75)
+    b.data.materials.append(cloth)
+    bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.075, location=(loc[0], loc[1] + 0.26, loc[2] + 0.06))
+    h = bpy.context.object
+    h.data.materials.append(mat("BabySkin", (0.62, 0.45, 0.36), rough=0.6))
+    bpy.ops.object.shade_smooth()
+    return b

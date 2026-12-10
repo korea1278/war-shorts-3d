@@ -304,3 +304,7 @@ def thumb(frames=30):
 
 
 SHOTS["thumb"] = thumb
+
+
+from shots_ep02 import SHOTS2  # noqa: E402
+SHOTS.update(SHOTS2)

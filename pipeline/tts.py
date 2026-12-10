@@ -33,6 +33,17 @@ def post(url, body, params=None, tries=4):
     raise SystemExit(f"일레븐랩스 호출 실패: {url}")
 
 
+def gen_sfx(sc):
+    """대본 script.json의 sfx_gen {이름: 설명} → assets/audio/sfx_<이름>.mp3 (없을 때만 한 번 생성)"""
+    for name, prompt in (sc.get("sfx_gen") or {}).items():
+        out = os.path.join(ROOT, "assets", "audio", f"sfx_{name}.mp3")
+        if os.path.exists(out):
+            continue
+        r = post("https://api.elevenlabs.io/v1/sound-generation", {"text": prompt, "duration_seconds": 10, "prompt_influence": 0.5})
+        open(out, "wb").write(r.content)
+        print("효과음 생성:", name, flush=True)
+
+
 def hooves():
     out = os.path.join(ROOT, "assets", "audio", "sfx_hooves.mp3")
     if os.path.exists(out):
@@ -132,6 +143,7 @@ def main(ep):
               open(tpath, "w"), ensure_ascii=False, indent=1)
     print("나레이션 길이", round(dur, 2), "초", flush=True)
     hooves()
+    gen_sfx(sc)
 
 
 if __name__ == "__main__":

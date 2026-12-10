@@ -1,0 +1,33 @@
+{
+  "id": "ep02-meredith",
+  "title": ["정원 [12명]인 배에", "{1만 4천 명}이 탄 기적"],
+  "voice": "0mlAtfsvMzFpppUuNWkV",
+  "model": "eleven_v3",
+  "tail": 1.6,
+  "ambience": "sea",
+  "sfx_gen": {"sea": "cold winter night at sea, waves slapping against a large steel ship hull, low wind, distant creaking, no music, no voices"},
+  "bgm": [["drone", 0], ["tension", "L7"], ["somber", "L12"]],
+  "lines": [
+    {"say": "배 한 척에 만 사천 명이 탔습니다.", "t": "배 한 척에 1만 4천 명이 탔습니다.", "shot": "s2_hook",
+     "ov": [{"type": "count", "from": 0, "to": 14000, "suf": "명"}]},
+    {"say": "정원은 고작 열두 명이었죠.", "t": "정원은 고작 12명이었죠.", "ov": [{"type": "punch", "text": "정원 12명", "color": "red"}]},
+    {"say": "천구백오십 년 십이월 흥남 부두.", "t": "1950년 12월 흥남 부두.", "shot": "s2_harbor",
+     "ov": [{"type": "tag", "text": "1950년 12월 | 흥남 부두"}], "fx": [{"type": "artillery", "at": 0.2}]},
+    {"say": "중공군을 피해 피란민 수만 명이 몰려들었습니다.", "fx": [{"type": "artillery", "at": 0.6}]},
+    {"say": "그때 메러디스 빅토리호라는 화물선이 들어옵니다.", "shot": "s2_arrive", "ov": [{"type": "tag", "text": "메러디스 빅토리호 | 화물선"}]},
+    {"say": "선장 레너드 라루는 결심했죠.", "shot": "s2_bridge", "ov": [{"type": "tag", "text": "선장 | 레너드 라루"}]},
+    {"say": "실을 수 있는 만큼 다 태운다."},
+    {"say": "짐을 모두 내리고 화물칸 맨 아래부터 사람을 채웠습니다.", "shot": "s2_hold"},
+    {"say": "십이월 이십삼일 호위함도 없이 출항합니다.", "t": "12월 23일 호위함도 없이 출항합니다.", "shot": "s2_depart",
+     "ov": [{"type": "tag", "text": "12월 23일 | 출항"}]},
+    {"say": "바닷속엔 기뢰가 깔려 있었거든요.", "shot": "s2_mines", "ov": [{"type": "punch", "text": "기뢰 지대", "color": "red"}],
+     "fx": [{"type": "heartbeat", "at": 0.1}]},
+    {"say": "그런데 항해 중에 아기 다섯 명이 태어납니다.", "t": "그런데 항해 중에 아기 5명이 태어납니다.", "shot": "s2_baby",
+     "ov": [{"type": "count", "from": 0, "to": 5, "suf": "명"}]},
+    {"say": "선원들은 김치 일 번부터 오 번이라 불렀죠.", "t": "선원들은 김치 1번부터 5번이라 불렀죠.", "ov": [{"type": "punch", "text": "김치 1~5"}]},
+    {"say": "성탄절 배는 거제도에 닿았습니다.", "shot": "s2_dawn", "ov": [{"type": "tag", "text": "12월 25일 | 거제도"}]},
+    {"say": "단 한 명도 목숨을 잃지 않았습니다.", "ov": [{"type": "punch", "text": "사망 0명"}]},
+    {"say": "한 척이 해낸 가장 큰 구조로 기네스에 올랐죠.", "shot": "s2_legend", "ov": [{"type": "tag", "text": "기네스 세계 기록"}]},
+    {"say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.", "ov": [{"type": "cta"}]}
+  ]
+}
