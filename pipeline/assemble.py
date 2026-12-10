@@ -160,9 +160,10 @@ def build_ass(sc, tm, total, subs_data=None):
     lo = min(sizes)
     sizes = [min(x, int(lo * 1.3)) for x in sizes]  # 줄끼리 크기 차이는 1.3배까지만
     parts = [f"{{\\fs{z}\\bord{max(6, z // 13)}}}{title_tags(t)}" for z, t in zip(sizes, rows)]
+    title_text = "\\N".join(parts)
     band_h = int(110 + sum(sizes) * 1.12 + 40)
     ev.append(f"Dialogue: 0,{ts_ass(0)},{ts_ass(total)},Band,,0,0,0,,{{\\pos(0,0)\\p1}}m 0 0 l 1080 0 l 1080 {band_h} l 0 {band_h}{{\\p0}}")
-    ev.append(f"Dialogue: 1,{ts_ass(0)},{ts_ass(total)},Title,,0,0,0,,{{\\fad(150,0)}}{'\\N'.join(parts)}")
+    ev.append(f"Dialogue: 1,{ts_ass(0)},{ts_ass(total)},Title,,0,0,0,,{{\\fad(150,0)}}{title_text}")
     # 자막: subs.py — 실제 발화 시각 + 한국어 의미 단위 블록 (12~16자, 최대 2줄)
     import subs as SUBS
     sb = SUBS.build(sc["id"]) if subs_data is None else subs_data
