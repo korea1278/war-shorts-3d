@@ -69,9 +69,9 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Band,Pretendard Black,10,&H66000000,&H66000000,&H66000000,&H66000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
-Style: Title,Pretendard Black,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,-1,0,1,6,2,8,40,40,120,1
+Style: Title,Pretendard Black,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,-2,0,1,6,3,8,30,30,110,1
 Style: Sub,Pretendard Black,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,-1,0,1,7,3,2,60,60,560,1
-Style: Tag,Pretendard Black,44,&H00101010,&H00101010,&H0000D8FF,&H0000D8FF,0,0,0,0,100,100,0,0,3,14,0,7,64,64,430,1
+Style: Tag,Pretendard Black,44,&H00101010,&H00101010,&H0000D8FF,&H0000D8FF,0,0,0,0,100,100,0,0,3,14,0,7,64,64,480,1
 Style: Count,Pretendard Black,190,&H0000D8FF,&H0000D8FF,&H00000000,&H90000000,0,0,0,0,100,100,-2,0,1,10,4,5,40,40,0,1
 Style: Punch,Pretendard Black,150,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,-2,0,1,10,4,5,40,40,0,1
 Style: Cta,Pretendard Black,68,&H00FFFFFF,&H00FFFFFF,&H001E1EE6,&H001E1EE6,0,0,0,0,100,100,0,0,3,24,0,5,40,40,0,1
@@ -85,9 +85,13 @@ def build_ass(sc, tm, total):
     ev, srt = [], []
     lines, T = sc["lines"], tm["lines"]
     # 위쪽 어두운 띠 + 제목 (처음부터 끝까지 — 무슨 이야기인지 늘 보이게)
-    ev.append(f"Dialogue: 0,{ts_ass(0)},{ts_ass(total)},Band,,0,0,0,,{{\\pos(0,0)\\p1}}m 0 0 l 1080 0 l 1080 400 l 0 400{{\\p0}}")
+    ev.append(f"Dialogue: 0,{ts_ass(0)},{ts_ass(total)},Band,,0,0,0,,{{\\pos(0,0)\\p1}}m 0 0 l 1080 0 l 1080 440 l 0 440{{\\p0}}")
     t1, t2 = sc["title"]
-    ev.append(f"Dialogue: 1,{ts_ass(0)},{ts_ass(total)},Title,,0,0,0,,{{\\fad(150,0)}}{title_tags(t1)}\\N{title_tags(t2)}")
+    # 제목 2줄을 화면 폭(약 980px)에 꽉 차게: Pretendard Black은 72pt에서 한글 한 자가 약 48px
+    plain = [re.sub(r"[\[\]{}]", "", t) for t in (t1, t2)]
+    w72 = max(sum(20 if ch == " " else 48 for ch in t) for t in plain)
+    fs = max(80, min(132, int(72 * 980 / w72)))
+    ev.append(f"Dialogue: 1,{ts_ass(0)},{ts_ass(total)},Title,,0,0,0,,{{\\fad(150,0)\\fs{fs}\\bord{max(6, fs // 13)}}}{title_tags(t1)}\\N{title_tags(t2)}")
     for i, l in enumerate(lines):
         s, e = T[i]["start"], T[i]["end"]
         nxt = T[i + 1]["start"] if i + 1 < len(T) else total
