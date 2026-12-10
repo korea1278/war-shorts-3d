@@ -253,3 +253,15 @@ def s2_legend(frames=200):
 
 SHOTS2 = {f.__name__: f for f in [s2_hook, s2_harbor, s2_arrive, s2_bridge, s2_hold, s2_depart, s2_mines,
                                    s2_baby, s2_dawn, s2_legend]}
+
+
+# 썸네일 배경 — 눈 내리는 밤, 피란민으로 가득 찬 뱃머리를 비스듬히 앞에서
+def thumb2(frames=30):
+    _night_sea(frames, fog=0.005, snow_center=(8, 95, 0))
+    ship, deck = lib.victory_ship(crowd=6000)
+    bpy.context.scene.view_settings.exposure = 0.7
+    _cam((14, 104, 13), (14, 104, 13), (-1, 52, 6), frames, lens=30)
+    return 1, frames
+
+
+SHOTS2["thumb2"] = thumb2
