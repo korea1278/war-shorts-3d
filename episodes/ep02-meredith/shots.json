@@ -1,0 +1,76 @@
+{
+ "fps": 30,
+ "total_frames": 1422,
+ "shots": [
+  {
+   "key": "00_s2_hook",
+   "shot": "s2_hook",
+   "frames": 129,
+   "start_frame": 0,
+   "first_line": 0
+  },
+  {
+   "key": "01_s2_harbor",
+   "shot": "s2_harbor",
+   "frames": 187,
+   "start_frame": 129,
+   "first_line": 2
+  },
+  {
+   "key": "02_s2_arrive",
+   "shot": "s2_arrive",
+   "frames": 97,
+   "start_frame": 316,
+   "first_line": 4
+  },
+  {
+   "key": "03_s2_bridge",
+   "shot": "s2_bridge",
+   "frames": 137,
+   "start_frame": 413,
+   "first_line": 5
+  },
+  {
+   "key": "04_s2_hold",
+   "shot": "s2_hold",
+   "frames": 125,
+   "start_frame": 550,
+   "first_line": 7
+  },
+  {
+   "key": "05_s2_depart",
+   "shot": "s2_depart",
+   "frames": 90,
+   "start_frame": 675,
+   "first_line": 8
+  },
+  {
+   "key": "06_s2_mines",
+   "shot": "s2_mines",
+   "frames": 72,
+   "start_frame": 765,
+   "first_line": 9
+  },
+  {
+   "key": "07_s2_baby",
+   "shot": "s2_baby",
+   "frames": 190,
+   "start_frame": 837,
+   "first_line": 10
+  },
+  {
+   "key": "08_s2_dawn",
+   "shot": "s2_dawn",
+   "frames": 155,
+   "start_frame": 1027,
+   "first_line": 12
+  },
+  {
+   "key": "09_s2_legend",
+   "shot": "s2_legend",
+   "frames": 240,
+   "start_frame": 1182,
+   "first_line": 14
+  }
+ ]
+}
