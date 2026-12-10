@@ -181,6 +181,15 @@ def break_scores(text):
         # 다음 낱말이 짧은 꾸밈말(단·잃은 등 ~ㄴ/은/는/을)이면 앞 목적어와 붙여 둠 ("계급장을 단")
         if nxt and nxt[-1].tag == "ETM" and len(norm(text[spans[wi + 1][0]:spans[wi + 1][1]])) <= 2:
             sc -= 3.5
+        # 숫자 덩어리는 끊지 않음 ("1만 4천 명", "12월 23일")
+        cur_w, nxt_w = text[a:b], (text[spans[wi + 1][0]:spans[wi + 1][1]] if wi + 1 < len(spans) else "")
+        if re.search(r"\d", cur_w) and (re.match(r"\d", nxt_w) or nxt_w in ("명", "명이", "명을", "개", "발", "번", "척")):
+            sc -= 6
+        # 이름 + 숫자 ("김치 1번"), 'A도 없이' 같은 짝 표현은 붙여 둠
+        if re.match(r"\d", nxt_w) and tag in ("NNG", "NNP"):
+            sc -= 4
+        if nxt_w.startswith(("없이", "없는", "없었", "만큼", "뿐")):
+            sc -= 4
         # 조사 없는 명사 + 명사는 한 덩어리 ("미국 해병대", "베가스 전초")
         if tag in ("NNP", "NNG") and nxt and nxt[0].tag in ("NNG", "NNP"):
             sc -= 3.5
