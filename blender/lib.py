@@ -259,7 +259,7 @@ def horse(loc=(0, 0, 0), heading_deg=0, length=2.3, coat=(0.16, 0.07, 0.03), gal
     nt.links.new(nz.outputs["Color"], mix2.inputs[7])
     nt.links.new(mix2.outputs[2], pb.inputs["Base Color"])
     pb.inputs["Roughness"].default_value = 0.45
-    pb.inputs["Sheen Weight"].default_value = 0.6
+    pb.inputs["Sheen Weight"].default_value = 0.25
     pb.inputs["Coat Weight"].default_value = 0.15
     m.data.materials.clear()
     m.data.materials.append(coat_m)

@@ -279,3 +279,28 @@ def legend(frames=200):
 
 SHOTS = {f.__name__: f for f in [hook_charge, racetrack, stable, crutch, loaded, outpost_wide, climb_front,
                                   climb_front2, shells, blast, vest, honor, legend]}
+
+
+# 썸네일 배경 — 주황 포화 섬광을 등지고 카메라 쪽으로 달려오는 레클리스 (말 크게, 얼굴 정면)
+def thumb(frames=30):
+    g = lib.ground(size=120, noise=1.2, color=(0.07, 0.055, 0.04), detail=160)
+    _night_battle(g, fog=0.022)
+    root, m = lib.horse(gallop=True, speed=1.0)
+    lib.ammo_packs(root, m)
+    root.location = (0, 0, lib.ground_height(g, 0, 0))
+    # 말 뒤 안개 속 주황 섬광 3개 → 말은 실루엣 + 주황 테두리
+    lib.flashes([(-3, -14, 3), (5, -20, 5), (-9, -24, 6)], [14, 14, 14], energy=9000, dur=6)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1.2, location=(-3, -14, lib.ground_height(g, -3, -14) + 0.6))
+    bpy.context.object.data.materials.append(lib.mat("FireSmall", (1, 0.4, 0.1), emit=(1.0, 0.45, 0.12), emit_strength=12))
+    lib.smoke((-3, -14, lib.ground_height(g, -3, -14) + 4), radius=4, density=0.25, seed=9)
+    lib.flare((4, -4, 16), (4, -4, 15), 1, frames, energy=3000)
+    lib.stakes(g, [(-3.0, y) for y in range(-20, 6, 3)])
+    lib.rocks(g, n=30, area=(-10, 10, -18, 8), avoid=lambda y: 0)
+    cam, _ = lib.camera((0, 0, 0), (0, 0, 0), lens=26)
+    lib.aim_at(cam, root, (0, -0.4, 1.0))
+    z = lib.ground_height(g, 0.8, 2.9)
+    _cam_keys(cam, [(1, (0.8, 2.9, z + 0.3)), (frames, (0.8, 2.9, z + 0.3))])
+    return 1, frames
+
+
+SHOTS["thumb"] = thumb
