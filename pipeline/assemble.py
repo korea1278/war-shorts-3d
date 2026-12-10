@@ -52,6 +52,74 @@ def chunks(text, limit=15):
     return out
 
 
+_FONT = None
+
+
+def text_width(text, size):
+    """Pretendard Black의 실제 글자 폭(px) — libass와 같은 방식(글꼴 크기 = 위아래 높이)으로 환산"""
+    global _FONT
+    from fontTools.ttLib import TTFont
+    if _FONT is None:
+        f = TTFont(os.path.join(FONTS, "Pretendard-Black.otf"))
+        hh = f["hhea"]
+        _FONT = (f.getBestCmap(), f["hmtx"].metrics, hh.ascent - hh.descent)
+    cmap, hmtx, height = _FONT
+    units = sum(hmtx.get(cmap.get(ord(ch), ""), (height * 0.9, 0))[0] for ch in text)
+    return units * size / height
+
+
+def fit_size(text, width=980, lo=80, hi=150):
+    """한 줄이 width(px)에 꽉 차는 가장 큰 글꼴 크기 (자간 -2 반영)"""
+    size = hi
+    while size > lo and text_width(text, size) + 2 * len(text) * -1 > width:
+        size -= 2
+    return size
+
+
+def _tokens(lines):
+    """띄어쓰기로 나누되 [ ] { } 강조 묶음은 한 덩어리로"""
+    toks = []
+    for ln in lines:
+        cur, depth = "", 0
+        for ch in ln:
+            if ch in "[{":
+                depth += 1
+            elif ch in "]}":
+                depth -= 1
+            if ch == " " and depth == 0:
+                if cur:
+                    toks.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        if cur:
+            toks.append(cur)
+    return toks
+
+
+def _w(t, size=90):
+    return text_width(re.sub(r"[\[\]{}]", "", t), size)
+
+
+def title_rows(lines, width=980, min_size=90):
+    """대본에 적은 2줄이 최소 크기(90)에서도 넘치면 글자를 고르게 다시 나눔 — 2줄, 그래도 넘치면 3줄"""
+    if all(_w(l, min_size) <= width for l in lines):
+        return lines
+    toks = _tokens(lines)
+    for n in (2, 3):
+        best = None
+        import itertools
+        for cut in itertools.combinations(range(1, len(toks)), n - 1):
+            idx = (0,) + cut + (len(toks),)
+            rows = [" ".join(toks[idx[k]:idx[k + 1]]) for k in range(n)]
+            m = max(_w(r, min_size) for r in rows)
+            if best is None or m < best[0]:
+                best = (m, rows)
+        if best and best[0] <= width:
+            return best[1]
+    return best[1]
+
+
 def title_tags(s):
     """[빨강] {노랑} 표기를 ASS 색 태그로"""
     s = re.sub(r"\[(.+?)\]", r"{\\c&H2B2BFF&}\1{\\c&HFFFFFF&}", s)
@@ -85,13 +153,16 @@ def build_ass(sc, tm, total):
     ev, srt = [], []
     lines, T = sc["lines"], tm["lines"]
     # 위쪽 어두운 띠 + 제목 (처음부터 끝까지 — 무슨 이야기인지 늘 보이게)
-    ev.append(f"Dialogue: 0,{ts_ass(0)},{ts_ass(total)},Band,,0,0,0,,{{\\pos(0,0)\\p1}}m 0 0 l 1080 0 l 1080 440 l 0 440{{\\p0}}")
     t1, t2 = sc["title"]
-    # 제목 2줄을 화면 폭(약 980px)에 꽉 차게: Pretendard Black은 72pt에서 한글 한 자가 약 48px
-    plain = [re.sub(r"[\[\]{}]", "", t) for t in (t1, t2)]
-    w72 = max(sum(20 if ch == " " else 48 for ch in t) for t in plain)
-    fs = max(80, min(132, int(72 * 980 / w72)))
-    ev.append(f"Dialogue: 1,{ts_ass(0)},{ts_ass(total)},Title,,0,0,0,,{{\\fad(150,0)\\fs{fs}\\bord{max(6, fs // 13)}}}{title_tags(t1)}\\N{title_tags(t2)}")
+    # 제목 — 글자 수가 편마다 달라도 실제 글꼴 폭을 재서 줄마다 화면 폭(980px)에 꽉 차게 (고정 크기 금지)
+    rows = title_rows([t1, t2])
+    sizes = [fit_size(re.sub(r"[\[\]{}]", "", t)) for t in rows]
+    lo = min(sizes)
+    sizes = [min(x, int(lo * 1.3)) for x in sizes]  # 줄끼리 크기 차이는 1.3배까지만
+    parts = [f"{{\\fs{z}\\bord{max(6, z // 13)}}}{title_tags(t)}" for z, t in zip(sizes, rows)]
+    band_h = int(110 + sum(sizes) * 1.12 + 40)
+    ev.append(f"Dialogue: 0,{ts_ass(0)},{ts_ass(total)},Band,,0,0,0,,{{\\pos(0,0)\\p1}}m 0 0 l 1080 0 l 1080 {band_h} l 0 {band_h}{{\\p0}}")
+    ev.append(f"Dialogue: 1,{ts_ass(0)},{ts_ass(total)},Title,,0,0,0,,{{\\fad(150,0)}}{'\\N'.join(parts)}")
     for i, l in enumerate(lines):
         s, e = T[i]["start"], T[i]["end"]
         nxt = T[i + 1]["start"] if i + 1 < len(T) else total
@@ -108,7 +179,7 @@ def build_ass(sc, tm, total):
         for ov in l.get("ov", []):
             hold = min(nxt, e + 0.5)
             if ov["type"] == "tag":
-                ev.append(f"Dialogue: 3,{ts_ass(s)},{ts_ass(nxt - 0.02)},Tag,,0,0,0,,{{\\fad(120,120)}} {ov['text'].replace('|', ' │ ')} ")
+                ev.append(f"Dialogue: 3,{ts_ass(s)},{ts_ass(nxt - 0.02)},Tag,,0,0,{band_h + 36},,{{\\fad(120,120)}} {ov['text'].replace('|', ' │ ')} ")
             elif ov["type"] == "count":
                 a, b = ov["from"], ov["to"]
                 span = max(0.8, (e - s) * 0.6)
