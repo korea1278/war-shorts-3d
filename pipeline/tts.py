@@ -74,7 +74,7 @@ def tighten(adir, spans, keep=0.32, min_sil=0.4):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-filter_complex", filt, "-map", "[o]", "-b:a", "192k",
                     os.path.join(adir, "narration.mp3")], check=True)
     print(f"쉼 줄이기: {len(cuts)}곳, {sum(b - a for a, b in cuts):.1f}초 단축", flush=True)
-    return [{"start": remap(x["start"]), "end": remap(x["end"])} for x in spans]
+    return [{"start": remap(x["start"]), "end": remap(x["end"])} for x in spans], remap
 
 
 def main(ep):
@@ -104,6 +104,8 @@ def main(ep):
         js = r.json()
         open(raw, "wb").write(base64.b64decode(js["audio_base64"]))
         al = js.get("normalized_alignment") or js["alignment"]
+        json.dump({"chars": al["characters"], "starts": al["character_start_times_seconds"],
+                   "ends": al["character_end_times_seconds"]}, open(os.path.join(d, "alignment_raw.json"), "w"), ensure_ascii=False)
         chars, t0s, t1s = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
         # 글자 위치 → 문장 경계 (공백 1칸으로 이어 붙였으므로 누적 길이로 찾음)
         joined = "".join(chars)
@@ -116,7 +118,13 @@ def main(ep):
             spans.append({"start": round(t0s[k], 3), "end": round(t1s[e], 3)})
             pos = e + 1
         print("나레이션 생성", flush=True)
-    lines_t = tighten(adir, spans)
+    lines_t, remap = tighten(adir, spans)
+    # 글자별 발화 시각(자막 싱크용)도 쉼 줄인 오디오 기준으로 옮겨 저장 — subs.py가 사용
+    rawal = os.path.join(d, "alignment_raw.json")
+    if os.path.exists(rawal):
+        a = json.load(open(rawal, encoding="utf-8"))
+        json.dump({"chars": a["chars"], "starts": [remap(x) for x in a["starts"]], "ends": [remap(x) for x in a["ends"]]},
+                  open(os.path.join(d, "alignment.json"), "w"), ensure_ascii=False)
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 os.path.join(adir, "narration.mp3")], capture_output=True, text=True).stdout.strip())
     json.dump({"sig": sig, "audio_sec": round(dur, 3), "lines": lines_t, "raw_lines": spans,

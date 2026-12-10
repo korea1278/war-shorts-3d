@@ -138,7 +138,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Band,Pretendard Black,10,&H66000000,&H66000000,&H66000000,&H66000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Title,Pretendard Black,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,-2,0,1,6,3,8,30,30,110,1
-Style: Sub,Pretendard Black,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,-1,0,1,7,3,2,60,60,560,1
+Style: Sub,Pretendard Black,96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,-1,0,1,7,3,2,60,60,560,1
 Style: Tag,Pretendard Black,44,&H00101010,&H00101010,&H0000D8FF,&H0000D8FF,0,0,0,0,100,100,0,0,3,14,0,7,64,64,480,1
 Style: Count,Pretendard Black,190,&H0000D8FF,&H0000D8FF,&H00000000,&H90000000,0,0,0,0,100,100,-2,0,1,10,4,5,40,40,0,1
 Style: Punch,Pretendard Black,150,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,-2,0,1,10,4,5,40,40,0,1
@@ -149,7 +149,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 
-def build_ass(sc, tm, total):
+def build_ass(sc, tm, total, subs_data=None):
     ev, srt = [], []
     lines, T = sc["lines"], tm["lines"]
     # 위쪽 어두운 띠 + 제목 (처음부터 끝까지 — 무슨 이야기인지 늘 보이게)
@@ -163,19 +163,17 @@ def build_ass(sc, tm, total):
     band_h = int(110 + sum(sizes) * 1.12 + 40)
     ev.append(f"Dialogue: 0,{ts_ass(0)},{ts_ass(total)},Band,,0,0,0,,{{\\pos(0,0)\\p1}}m 0 0 l 1080 0 l 1080 {band_h} l 0 {band_h}{{\\p0}}")
     ev.append(f"Dialogue: 1,{ts_ass(0)},{ts_ass(total)},Title,,0,0,0,,{{\\fad(150,0)}}{'\\N'.join(parts)}")
+    # 자막: subs.py — 실제 발화 시각 + 한국어 의미 단위 블록 (12~16자, 최대 2줄)
+    import subs as SUBS
+    sb = SUBS.build(sc["id"]) if subs_data is None else subs_data
+    for bk in sb["blocks"]:
+        rows = bk["text"].split("\\N")
+        z = min(fit_size(r, width=960, lo=60, hi=96) for r in rows)
+        ev.append(f"Dialogue: 2,{ts_ass(bk['start'])},{ts_ass(bk['end'])},Sub,,0,0,0,,{{\\fs{z}}}{bk['text']}")
+        srt.append((bk["start"], bk["end"], bk["text"].replace("\\N", "\n")))
     for i, l in enumerate(lines):
         s, e = T[i]["start"], T[i]["end"]
         nxt = T[i + 1]["start"] if i + 1 < len(T) else total
-        text = l.get("t", l["say"])
-        cs = chunks(text)
-        n = sum(len(c) for c in cs)
-        cur = s
-        for k, c in enumerate(cs):
-            dur = (e - s) * len(c) / n
-            end = cur + dur if k < len(cs) - 1 else min(nxt - 0.02, e + 0.25)
-            ev.append(f"Dialogue: 2,{ts_ass(cur)},{ts_ass(end)},Sub,,0,0,0,,{c}")
-            srt.append((cur, end, c))
-            cur += dur
         for ov in l.get("ov", []):
             hold = min(nxt, e + 0.5)
             if ov["type"] == "tag":
