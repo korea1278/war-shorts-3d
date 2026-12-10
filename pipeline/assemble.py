@@ -196,7 +196,7 @@ def build_ass(sc, tm, total, subs_data=None):
                 at = s + (e - s) * 0.35
                 ev.append(f"Dialogue: 4,{ts_ass(at)},{ts_ass(hold)},Punch,,0,0,0,,{{\\pos(540,800)\\fscx60\\fscy60\\t(0,160,\\fscx112\\fscy112)\\t(160,300,\\fscx100\\fscy100)}}{col}{ov['text']}")
             elif ov["type"] == "cta":
-                ev.append(f"Dialogue: 4,{ts_ass(s)},{ts_ass(total)},Cta,,0,0,0,,{{\\pos(540,1180)\\fad(200,0)\\t(0,200,\\fscx108\\fscy108)\\t(200,380,\\fscx100\\fscy100)}} 구독 · 좋아요 ")
+                ev.append(f"Dialogue: 4,{ts_ass(s)},{ts_ass(total)},Cta,,0,0,0,,{{\\pos(540,1000)\\fad(200,0)\\t(0,200,\\fscx108\\fscy108)\\t(200,380,\\fscx100\\fscy100)}} 구독 · 좋아요 ")
     return HEAD + "\n".join(ev) + "\n", srt
 
 
