@@ -112,7 +112,7 @@ def ep03_world(frames=1500, cues=None):
     for k in range(1, 5):
         a = M.arc(starts[k], mo + Vector((0.15 * k, -0.1 * k, 0)), 12.0 - 0.6 * k, f"Missile{k + 1}", red, width=0.14)
         fk = f5 + int((k - 1) * span / 4)
-        M.draw_on(a, fk, fk + draw)
+        M.draw_on(a, fk, fk + max(10, min(draw, C.end(2) - 6 - fk)))  # 5발째까지 문장 안에 다 그려짐
         missiles.append(a)
     # 발사 지점 표시 (미국 쪽)
     nd_pin, nd_pm = M.pin(nd, 1.6, (0.25, 0.55, 1.0), "PinND", radius=0.4, glow=1.5)
@@ -266,7 +266,7 @@ def ep03_world(frames=1500, cues=None):
     st = [
         (1, *look(mid, 56, 56), 30),                                   # 0 전체: 미국·소련·경보
         (C.start(1) + 3, *look(mid + Vector((0, -9, 3)), 46, 54), 30),   # 1 발사 지점과 첫 궤적
-        (C.start(2) + 3, *look(mid + Vector((0, 1, 4)), 50, 54), 30),  # 2 경로 전체 5발
+        (C.start(2) + 3, *look(mid + Vector((0, -7, 3)), 50, 54), 30),  # 2 경로 전체 5발
         (C.start(3) + 3, *look(sp + Vector((0, 0.1, 2.0)), 9, 30, yaw=90), 32),  # 3 벙커
         (C.start(4) + 3, *look((sp + mo) / 2 + Vector((0, 0, 2.8)), 10, 28, yaw=90), 32),  # 4 보고
         (C.start(5) + 3, *look(mid, 56, 56), 30),                      # 5 반격
@@ -282,14 +282,16 @@ def ep03_world(frames=1500, cues=None):
     ]
     prev = None
     for k, (f, loc, tgt, lens) in enumerate(st):
-        if prev is not None:  # 앞 자리에서 대사가 끝날 때까지 머물렀다가 이동 (뚝 끊김 없음)
-            hold_f = max(prev[0] + 1, f - T)  # 이동은 대사 시작 직전에 끝남 (핵심 정보가 뜨기 전에 도착)
+        if prev is not None:  # 앞 자리에서 앞 문장이 끝날 때까지 머물렀다가 이동 (뚝 끊김 없음)
+            hold_f = max(prev[0] + 1, f - T)
+            if 1 <= k <= 14:
+                hold_f = max(prev[0] + 1, min(hold_f, C.end(k - 1)), f - 2 * T)  # 이동은 대사 시작 직전에 끝남 (핵심 정보가 뜨기 전에 도착)
             _cam_station(cam, aim, hold_f, prev[1], prev[2], lens=prev[3])
         _cam_station(cam, aim, f, loc, tgt, lens=lens)
         prev = (f, loc, tgt, lens)
     # 보기 점검용 (blender/check_view.py): (프레임, 화면에 보여야 할 물체)
     bpy.context.scene["checks"] = json.dumps([
-        [f1 + draw, ["Missile1", "PinND"]], [C.end(2), ["Missile5", "PinMoscow"]],
+        [f1 + draw, ["Missile1", "PinND"]], [C.end(2) - 2, ["Missile5", "PinMoscow"]],
         [C.word(3, "페트로프") + 8, ["PinSerp"]], [C.word(4, "보고") + 18, ["Report"]],
         [fr + 30, ["CounterStrike"]], [f5b + 8, ["Ghost300", "Missile1"]], [C.end(8), ["RadarRoot"]],
         [f9 + 8, ["Report"]], [C.word(11, "햇빛") + 14, ["RaySunCloud"]], [C.word(12, "위성") + 16, ["Satellite", "RayCloudSat"]],
