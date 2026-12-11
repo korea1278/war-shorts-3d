@@ -304,15 +304,18 @@ def main(ep, frames_dir, out_dir):
     run(["ffmpeg", "-y", "-v", "error", "-i", video, "-i", mix,
          "-vf", f"ass={ass_p}:fontsdir={FONTS}", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final])
-    # 5) 미리보기 시트 (장면마다 가운데 한 장)
+    # 5) 미리보기 시트 (장면마다 가운데 한 장 — 장면이 하나뿐이면 문장마다 가운데 한 장)
     tiles = []
-    for s in shots:
-        t = (s["start_frame"] + s["frames"] / 2) / FPS
-        p = os.path.join(out_dir, f"t_{s['key']}.jpg")
+    pts = [((s["start_frame"] + s["frames"] / 2) / FPS, s["key"]) for s in shots]
+    if len(pts) < 2:
+        pts = [((l["start"] + l["end"]) / 2, f"L{k:02d}") for k, l in enumerate(tm["lines"])]
+    for t, key in pts:
+        p = os.path.join(out_dir, f"t_{key}.jpg")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.2f}", "-i", final, "-frames:v", "1", "-vf", "scale=270:-1", p])
         tiles.append(p)
     cols = 7
     rows = (len(tiles) + cols - 1) // cols
+    cols = min(cols, len(tiles))
     cmd = ["ffmpeg", "-y", "-v", "error"]
     for p in tiles:
         cmd += ["-i", p]
