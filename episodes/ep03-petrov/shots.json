@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1503,
+ "shots": [
+  {
+   "key": "00_ep03_world",
+   "shot": "ep03_world",
+   "frames": 1503,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
