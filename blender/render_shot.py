@@ -5,6 +5,7 @@
   (pip 패키지 bpy==4.5.* 로 실행 — 블렌더 프로그램 설치 불필요)
   --still 이 있으면 그 프레임만 PNG로, 없으면 전체 프레임을 PNG 연번으로.
 """
+import json
 import os
 import sys
 
@@ -25,7 +26,14 @@ while i < len(argv):
 os.makedirs(out, exist_ok=True)
 lib.reset()
 sc = lib.setup_render(res_pct=int(opts.get("res", 100)), samples=int(opts.get("samples", 48)))
-f0, f1 = shots.SHOTS[name](frames=int(opts.get("frames", 120)))
+fn = shots.SHOTS[name]
+kw = {}
+if "cues" in fn.__code__.co_varnames[:fn.__code__.co_argcount]:
+    # 대사 단어의 실제 발화 프레임 (pipeline/plan.py가 만든 episodes/<ep>/cues.json)
+    cp = os.path.join(lib.ROOT, "episodes", opts.get("ep", ""), "cues.json")
+    kw["cues"] = json.load(open(cp)) if opts.get("ep") and os.path.exists(cp) else None
+    print("cues:", "있음" if kw["cues"] else "없음(글자 수로 어림)", flush=True)
+f0, f1 = fn(frames=int(opts.get("frames", 120)), **kw)
 sc.frame_start, sc.frame_end = f0, f1
 
 if "range" in opts:  # 나눠 렌더: --range 1,20

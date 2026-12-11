@@ -12,6 +12,27 @@ FPS = 30
 LEAD = 0.2  # 장면은 그 장면 첫 문장보다 0.2초 먼저 바뀐다
 
 
+def write_cues(ep, d, sc, tm):
+    """문장 시작·끝과 낱말별 발화 시작을 프레임 번호(1부터)로 — 블렌더 키프레임을 대사에 맞추는 기준"""
+    fr = lambda t: int(round(t * FPS)) + 1  # noqa: E731
+    lines = []
+    words_t = None
+    if os.path.exists(os.path.join(d, "alignment.json")):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import subs
+        says = [l["say"].strip() for l in sc["lines"]]
+        ct = subs.fill_gaps(subs.char_times_from_alignment(d, says), tm["lines"])
+        words_t = []
+        for li, say in enumerate(says):
+            ws = []
+            for a, b in subs.word_spans(say):
+                ws.append([say[a:b], fr(ct[li][a][0])])
+            words_t.append(ws)
+    for i, sp in enumerate(tm["lines"]):
+        lines.append({"f0": fr(sp["start"]), "f1": fr(sp["end"]), "words": words_t[i] if words_t else []})
+    json.dump({"fps": FPS, "lines": lines}, open(os.path.join(d, "cues.json"), "w"), ensure_ascii=False, indent=1)
+
+
 def main(ep, chunk=40):
     d = os.path.join(ROOT, "episodes", ep)
     sc = json.load(open(os.path.join(d, "script.json"), encoding="utf-8"))
@@ -31,6 +52,7 @@ def main(ep, chunk=40):
         gf += n
     json.dump({"fps": FPS, "total_frames": gf, "shots": shots}, open(os.path.join(d, "shots.json"), "w"),
               ensure_ascii=False, indent=1)
+    write_cues(ep, d, sc, tm)
     jobs = []
     for s in shots:
         a = 1

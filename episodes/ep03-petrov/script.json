@@ -1,0 +1,31 @@
+{
+  "id": "ep03-petrov",
+  "title": ["[5발]의 핵미사일 경보,", "{한 사람}이 막은 전쟁"],
+  "voice": "0mlAtfsvMzFpppUuNWkV",
+  "model": "eleven_v3",
+  "tail": 1.6,
+  "ambience": "bunker",
+  "sfx_gen": {"bunker": "low electrical hum inside an underground military control bunker, faint machine ticking, no alarms, no music, no voices",
+              "alarm": "old soviet military warning siren, two-tone electronic alarm, short, no voices"},
+  "bgm": [["tension", 0], ["drone", "L6"], ["somber", "L11"]],
+  "lines": [
+    {"say": "천구백팔십삼 년 구월 이십육일 소련 핵 경보가 울립니다.", "t": "1983년 9월 26일 소련 핵 경보가 울립니다.", "shot": "ep03_world",
+     "ov": [{"type": "tag", "text": "1983년 9월 26일 | 소련"}], "fx": [{"type": "sfx", "name": "alarm", "at": 0.55}]},
+    {"say": "미국에서 핵미사일 한 발이 날아온다는 경보였죠.", "ov": [{"type": "count", "from": 0, "to": 1, "suf": "발"}]},
+    {"say": "잠시 뒤 경보는 다섯 발로 늘어납니다.", "t": "잠시 뒤 경보는 5발로 늘어납니다.", "ov": [{"type": "count", "from": 1, "to": 5, "suf": "발"}],
+     "fx": [{"type": "sfx", "name": "alarm", "at": 0.1}]},
+    {"say": "당직 장교는 스타니슬라프 페트로프 중령.", "ov": [{"type": "tag", "text": "당직 장교 | 페트로프 중령"}]},
+    {"say": "규정대로라면 즉시 상부에 보고해야 했습니다."},
+    {"say": "보고가 올라가면 소련은 반격 미사일을 쏠 수 있었거든요.", "ov": [{"type": "punch", "text": "보고 → 반격", "color": "red"}]},
+    {"say": "그런데 페트로프는 이상하다고 생각했죠."},
+    {"say": "진짜 공격이라면 수백 발을 쏘지 다섯 발만 쏘겠어?", "t": "진짜 공격이라면 수백 발을 쏘지 5발만 쏘겠어?",
+     "ov": [{"type": "punch", "text": "수백 발 vs 5발"}]},
+    {"say": "확인해 주는 다른 신호도 없었습니다."},
+    {"say": "그는 컴퓨터 오류라고 보고합니다.", "ov": [{"type": "tag", "text": "판단 | 컴퓨터 오류"}]},
+    {"say": "예상 도착 시각이 지나도 미사일은 오지 않았습니다.", "ov": [{"type": "punch", "text": "도착 0발"}]},
+    {"say": "원인은 구름에 반사된 햇빛이었습니다.", "ov": [{"type": "tag", "text": "원인 | 구름에 비친 햇빛"}]},
+    {"say": "위성이 그 빛을 미사일 불꽃으로 착각한 거죠."},
+    {"say": "한 사람의 판단이 핵전쟁을 막은 겁니다.", "ov": [{"type": "punch", "text": "핵전쟁 0"}]},
+    {"say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.", "ov": [{"type": "cta"}]}
+  ]
+}

@@ -252,6 +252,10 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
             t = s + (e - s) * fx.get("at", 0)
             if fx["type"] == "artillery":
                 add(os.path.join(AUD, "sfx_artillery_far.mp3"), f"a{i}_{k}", (L - 24) - loud["sfx_artillery_far"], t)
+            elif fx["type"] == "sfx":  # 대본 sfx_gen으로 만든 효과음 (-24dB)
+                sp_ = os.path.join(AUD, f"sfx_{fx['name']}.mp3")
+                if os.path.exists(sp_):
+                    add(sp_, f"x{i}_{k}", (L - 24) - lufs(sp_), t)
             elif fx["type"] == "heartbeat":
                 add(os.path.join(AUD, "sfx_heartbeat.mp3"), f"hb{i}", (L - 26) - loud["sfx_heartbeat"], t)
     filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"

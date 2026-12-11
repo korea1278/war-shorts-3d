@@ -308,3 +308,6 @@ SHOTS["thumb"] = thumb
 
 from shots_ep02 import SHOTS2  # noqa: E402
 SHOTS.update(SHOTS2)
+
+from shots_ep03 import SHOTS3  # noqa: E402
+SHOTS.update(SHOTS3)

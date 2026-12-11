@@ -47,6 +47,11 @@ jobs:
         run: |
           python pipeline/plan.py ${{ github.event.inputs.episode }} ${{ github.event.inputs.chunk }} > jobs.json
           echo "jobs=$(cat jobs.json)" >> $GITHUB_OUTPUT
+      - name: 자체 점검 (대사 프레임에 핵심 물체가 화면 안·안 가려짐)
+        continue-on-error: true
+        run: |
+          pip install -q -r requirements.txt
+          python blender/check_view.py -- ${{ github.event.inputs.episode }} 2>&1 | grep -v "^Fra:" | tail -40
       - name: 나레이션·계획 커밋
         id: push
         run: |
@@ -80,7 +85,7 @@ jobs:
         run: |
           python blender/render_shot.py -- ${{ matrix.job.shot }} out/frames/${{ matrix.job.key }} \
             --range ${{ matrix.job.a }},${{ matrix.job.b }} --frames ${{ matrix.job.frames }} \
-            --samples ${{ github.event.inputs.samples }} --res 100 2>&1 | grep -v "^Fra:" | tail -20
+            --samples ${{ github.event.inputs.samples }} --res 100 --ep ${{ github.event.inputs.episode }} 2>&1 | grep -v "^Fra:" | tail -20
           ls out/frames/${{ matrix.job.key }} | wc -l
       - uses: actions/upload-artifact@v4
         with:
