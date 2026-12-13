@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1467,
+ "shots": [
+  {
+   "key": "00_ep05_ridge",
+   "shot": "ep05_ridge",
+   "frames": 1467,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
