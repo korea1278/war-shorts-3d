@@ -1,0 +1,32 @@
+{
+  "id": "ep05-doss",
+  "title": ["총 없이 절벽에서", "[75명]을 살린 병사"],
+  "voice": "0mlAtfsvMzFpppUuNWkV",
+  "model": "eleven_v3",
+  "tail": 1.6,
+  "ambience": "ridge",
+  "sfx_gen": {"ridge": "windy hilltop at dusk, distant gunfire and far artillery, no music, no voices",
+              "rope": "rope sliding through hands and creaking over wood, close, no voices, no music"},
+  "bgm": [["tension", 0], ["drone", "L6"], ["somber", "L12"]],
+  "lines": [
+    {"say": "총을 한 번도 들지 않은 병사가 명예훈장을 받았습니다.", "shot": "ep05_ridge",
+     "ov": [{"type": "punch", "text": "총 0정", "color": "red"}]},
+    {"say": "미 육군 의무병, 데스먼드 도스.", "ov": [{"type": "tag", "text": "의무병 | 데스먼드 도스"}]},
+    {"say": "신앙 때문에 총을 거부해 동료들에게 겁쟁이 소리를 들었죠."},
+    {"say": "천구백사십오 년 오월, 오키나와. 높이 백이십 미터의 절벽.", "t": "1945년 5월, 오키나와. 높이 120m의 절벽.",
+     "ov": [{"type": "tag", "text": "1945년 5월 | 오키나와"}]},
+    {"say": "일본군의 반격에 부대는 절벽 아래로 후퇴합니다.", "fx": [{"type": "artillery", "at": 0.2}]},
+    {"say": "꼭대기엔 걷지 못하는 부상병들만 남았습니다."},
+    {"say": "도스는 혼자 남았습니다."},
+    {"say": "나무 그루터기에 밧줄을 감고 매듭을 지어,", "fx": [{"type": "sfx", "name": "rope", "at": 0.5}]},
+    {"say": "한 명씩 절벽 아래로 내려 보냅니다.", "fx": [{"type": "sfx", "name": "rope", "at": 0.3}]},
+    {"say": "주님, 한 명만 더 구하게 해 주세요.", "t": "“주님, 한 명만 더 구하게 해 주세요.”"},
+    {"say": "그렇게 구한 사람이 약 칠십오 명.", "t": "그렇게 구한 사람이 약 75명.",
+     "ov": [{"type": "count", "from": 0, "to": 75, "suf": "명"}]},
+    {"say": "본인은 오십 명, 군은 백 명이라고 해서 칠십오 명으로 정했죠.", "t": "본인은 50명, 군은 100명이라고 해서 75명으로 정했죠."},
+    {"say": "그해 시월, 대통령에게 명예훈장을 받습니다.", "t": "그해 10월, 대통령에게 명예훈장을 받습니다."},
+    {"say": "총 한 자루 없이 칠십오 명을 살린 겁니다.", "t": "총 한 자루 없이 75명을 살린 겁니다.",
+     "ov": [{"type": "punch", "text": "총 0 · 생명 75"}]},
+    {"say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.", "ov": [{"type": "cta"}]}
+  ]
+}
