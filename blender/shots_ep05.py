@@ -165,7 +165,7 @@ def ep05_ridge(frames=1500, cues=None):
         m, _ = person(f"Mate{i}", (0.18, 0.32, 0.62), p0, scale=S)
         mates.append((m, p0))
     fco = C.word(2, "겁쟁이")
-    fre = C.word(4, "후퇴")
+    fre = C.word(4, "부대")
     for i, (m, p0) in enumerate(mates):
         m.keyframe_insert("location", frame=fco)
         far = p0 + Vector((-1.2, 0.6, 0))
@@ -255,7 +255,7 @@ def ep05_ridge(frames=1500, cues=None):
     gold_m = M.emit_mat("Saved", (1.0, 0.8, 0.3), 3.0)
     f8 = C.word(8, "한")
     times = [(f8, 46), (C.start(9) + 4, 40)]
-    t0, t1 = C.start(10), C.end(10) - 6
+    t0, t1 = C.start(9) + 14, C.end(10) - 14  # 9~10문장 동안 점점 빠르게 (카메라가 떠나기 전에 끝)
     for k in range(73):
         fk = t0 + int((t1 - t0 - 14) * (k / 72) ** 0.8)
         times.append((fk, 14))
@@ -345,7 +345,7 @@ def ep05_ridge(frames=1500, cues=None):
         (C.start(7) + 3, *look(Vector((0.0, 0.0, H + 0.3)), 5.5, 28), 32),  # 7 그루터기·밧줄
         (C.start(8) + 3, *look(Vector((0.0, -1.0, H * 0.45)), 17, 8), 30),  # 8 한 명씩
         (C.start(9) + 3, *look(Vector((0.0, -1.0, H * 0.45)), 17, 10), 30),
-        (C.start(10) + 3, *look(Vector((-0.5, -1.5, H * 0.3)), 28, 12, k=0.17), 30),  # 10 75명
+        (C.start(10) + 3, *look(Vector((-0.5, -1.5, H * 0.4)), 29, 8, k=0.2), 30),  # 10 75명
         (C.start(11) + 3, *look(Vector((-5.0, -4.0, 2.5)), 13, 16), 30),  # 11 50·75·100
         (C.start(12) + 3, *look(head + Vector((0, 0, 0.6)), 6.0, 12, k=0.04), 32),  # 12 훈장
         (C.start(13) + 3, *look(Vector((-1.0, -2.0, H * 0.42)), 40, 14, k=0.15), 30),  # 13 결말
@@ -365,7 +365,7 @@ def ep05_ridge(frames=1500, cues=None):
         [fg + 10, ["Doss", "Rifle"]], [C.word(1, "데스먼드") + 6, ["Doss"]], [fco + 12, ["Doss", "Mate0"]],
         [fh + 16, ["HeightBar"]], [fre + 30, ["RetreatDown"]], [fwd + 12, ["Wounded5"]],
         [C.word(6, "혼자") + 4, ["Doss"]], [C.word(7, "매듭") + 4, ["Knot", "Stump"]],
-        [f8 + 30, ["Wounded0", "Rope"]], [C.end(10) - 2, ["Wounded74", "Rope"]],
+        [f8 + 30, ["Wounded0", "Rope"]], [C.end(10) - 14, ["Wounded74", "Rope"]],
         [C.word(11, "칠십오") + 10, ["Bar50", "Bar75", "Bar100"]], [C.word(12, "명예훈장") + 8, ["Medal", "Doss"]],
         [C.end(13), ["Doss", "Wounded40"]]])
     return 1, frames
