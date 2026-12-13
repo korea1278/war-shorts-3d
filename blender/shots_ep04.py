@@ -408,7 +408,7 @@ def ep04_argonne(frames=1500, cues=None):
     fpath = bpy.data.objects.new("FlightPath", cu)
     bpy.context.collection.objects.link(fpath)
     cu.materials.append(gold)
-    f10a, f10b = C.start(10) + 4, C.end(10) + 2
+    f10a, f10b = C.start(10) + 4, C.end(10) - 14  # 카메라가 다음 자리로 떠나기 전에 도착
     M.draw_on(fpath, f10a, f10b)
     for i in range(0, N, 6):  # 비둘기가 경로 끝을 따라감 (크기는 넓은 화면에서도 보이게 키움)
         fr = f10a + int((f10b - f10a) * i / (N - 1))
@@ -475,7 +475,7 @@ def ep04_argonne(frames=1500, cues=None):
         (C.start(7) + 3, *look(hover, 0.7, 8, k=0.05), 36),    # 7 쪽지 통
         (C.start(8) + 3, *look(hover, 0.8, 8, k=0.05), 36),
         (C.start(9) + 3, *look(hover, 1.1, 12, k=0.05), 34),     # 9 총알
-        (C.start(10) + 3, *look(mid + Vector((1.0, -5.0, 0.5)), 56, 52), 30),        # 10 40km
+        (C.start(10) + 3, *look(mid + Vector((4.0, -11.0, 0.5)), 58, 54), 30),        # 10 40km
         (C.start(11) + 3, *look(pk + Vector((0.8, -2.6, 0.1)), 7.5, 50), 30),   # 11 구조대
         (C.start(12) + 3, *look(pk + Vector((0, -0.15, 0.0)), 2.6, 46), 32),    # 12 194명
         (C.start(13) + 3, *look(mid + Vector((1.0, -5.0, 0.3)), 56, 54), 30),        # 13 결말
