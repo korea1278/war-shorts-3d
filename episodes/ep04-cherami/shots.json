@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1490,
+ "shots": [
+  {
+   "key": "00_ep04_argonne",
+   "shot": "ep04_argonne",
+   "frames": 1490,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
