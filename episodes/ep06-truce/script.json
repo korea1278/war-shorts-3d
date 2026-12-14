@@ -1,0 +1,31 @@
+{
+  "id": "ep06-truce",
+  "title": ["적군과 [축구]를 한", "1914년 {크리스마스}"],
+  "voice": "0mlAtfsvMzFpppUuNWkV",
+  "model": "eleven_v3",
+  "tail": 1.6,
+  "ambience": "trench",
+  "sfx_gen": {"trench": "frosty quiet night in a muddy WW1 trench, faint wind, very distant single gunshot, no music, no voices",
+              "kick": "leather football kicked on frozen ground, single thump, no voices, no music"},
+  "bgm": [["drone", 0], ["somber", "L5"], ["tension", "L11"], ["somber", "L13"]],
+  "lines": [
+    {"say": "천구백십사 년 크리스마스, 서로 총을 겨누던 적군이 함께 공을 찼습니다.", "t": "1914년 크리스마스, 서로 총을 겨누던 적군이 함께 공을 찼습니다.", "shot": "ep06_truce",
+     "ov": [{"type": "tag", "text": "1914년 12월 | 서부전선"}]},
+    {"say": "영국군과 독일군의 참호 사이, 가까운 곳은 겨우 수십 미터였죠."},
+    {"say": "크리스마스이브 밤, 독일군 참호 위로 작은 트리들이 올라옵니다."},
+    {"say": "그리고 노래가 들려옵니다. 고요한 밤."},
+    {"say": "영국군도 노래로 답했죠."},
+    {"say": "다음 날 아침, 한 병사가 빈손으로 참호 밖에 나섭니다."},
+    {"say": "총은 한 발도 날아오지 않았습니다.", "ov": [{"type": "punch", "text": "총성 0"}]},
+    {"say": "양쪽 병사들이 무인지대 한가운데서 악수를 나눕니다."},
+    {"say": "담배와 초콜릿을 주고받고, 함께 전사자를 묻었습니다."},
+    {"say": "어떤 곳에선 공을 차며 놀기도 했죠.", "fx": [{"type": "sfx", "name": "kick", "at": 0.45}]},
+    {"say": "이렇게 총을 내려놓은 병사는 약 십만 명.", "t": "이렇게 총을 내려놓은 병사는 약 10만 명.",
+     "ov": [{"type": "count", "from": 0, "to": 100000, "suf": "명"}]},
+    {"say": "하지만 이 휴전은 명령이 아니었습니다."},
+    {"say": "며칠 뒤, 그들은 다시 서로에게 총을 겨눴습니다.", "fx": [{"type": "artillery", "at": 0.6}],
+     "ov": [{"type": "punch", "text": "다시 전쟁", "color": "red"}]},
+    {"say": "전쟁 속에서 단 한 번 찾아온, 가장 조용한 크리스마스였습니다."},
+    {"say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.", "ov": [{"type": "cta"}]}
+  ]
+}

@@ -317,3 +317,6 @@ SHOTS.update(SHOTS4)
 
 from shots_ep05 import SHOTS5  # noqa: E402
 SHOTS.update(SHOTS5)
+
+from shots_ep06 import SHOTS6  # noqa: E402
+SHOTS.update(SHOTS6)

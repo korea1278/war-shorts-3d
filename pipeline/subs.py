@@ -272,6 +272,8 @@ def build(ep, audio=None):
         else:
             b["end"] = b["end"] + 0.15 if nxt is None else min(b["end"] + 0.15, nxt - 0.02)
         b["end"] = max(b["end"], b["start"] + 0.35)
+        # 마침표는 자막에서 뺌 (2026-12-14 사용자 지시) — 숫자 속 소수점(1.5)·말줄임표(…)는 그대로
+        b["text"] = re.sub(r"(?<!\d)\.|\.(?!\d)", "", b["text"]).strip()
         b["text"] = two_lines(b["text"])
         b["start"], b["end"] = round(b["start"], 3), round(b["end"], 3)
     out = {"source": src, "match": ratio, "blocks": blocks}
