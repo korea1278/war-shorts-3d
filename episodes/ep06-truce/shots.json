@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1595,
+ "shots": [
+  {
+   "key": "00_ep06_truce",
+   "shot": "ep06_truce",
+   "frames": 1595,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
