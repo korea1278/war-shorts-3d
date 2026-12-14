@@ -332,7 +332,7 @@ def ep06_truce(frames=1500, cues=None):
         a0 = Vector((-4.0 + 2.8 * k, YB + 1.2, 1.4))
         a1 = Vector((-4.5 + 3 * k, YG - 1.2, 1.4))
         s = M.arc(a0, a1, 1.6, f"SongB{k}", reply_m, width=0.035)
-        M.draw_on(s, fr_ - 6 + 3 * k, fr_ + 24 + 3 * k)
+        M.draw_on(s, fr_ - 6 + 2 * k, fr_ + 10 + 2 * k)  # 짧은 문장 안에 다 그려지게
         M.hide_from(s, C.start(5))
         songs.append(s)
     for g in G:
@@ -375,7 +375,7 @@ def ep06_truce(frames=1500, cues=None):
         Hm.pose(p_, "stand", C.end(7) + 4)
 
     # ---- 선물·묘비 (다른 병사들도 나옴) ----
-    others = [(B[0], (-2.2, -1.2)), (B[1], (-1.4, 1.6)), (B[3], (1.6, -1.6)), (G[1], (-2.0, 0.2)), (G[2], (-0.8, 2.2)),
+    others = [(B[0], (-2.2, -1.2)), (B[1], (-2.6, 5.3)), (B[3], (1.6, -1.6)), (G[1], (-2.0, 0.2)), (G[2], (-4.0, 4.6)),
               (G[4], (3.4, 2.8))]
     fo8 = C.start(8) - 26
     for k, (p_, dst) in enumerate(others):
@@ -411,7 +411,7 @@ def ep06_truce(frames=1500, cues=None):
         Hm.pose(p_, "stand", f_ch + 24)
     fb = C.word(8, "묻었")
     crosses = []
-    for k, (x, y) in enumerate([(-6.0, 5.5), (-4.4, 6.0), (5.0, -5.2)]):
+    for k, (x, y) in enumerate([(-3.2, 4.2), (-1.9, 4.9), (-4.4, 3.5)]):
         cr = cross(f"Cross{k}", Vector((x, y, 0.0)))
         cr.scale = (1, 1, 0.001)
         cr.keyframe_insert("scale", frame=fb - 4 + 4 * k)
@@ -558,7 +558,7 @@ def ep06_truce(frames=1500, cues=None):
 
     bpy.context.scene["checks"] = json.dumps([
         [hook + 6, ["Ball"]], [fm + 12, ["Measure"]], [ft + 20, ["Tree2", "Ger3Head"]], [fs + 30, ["SongG1"]],
-        [fr_ + 24, ["SongB1"]], [C.end(5), ["Brit2Head"]], [C.end(6) - 2, ["Brit2Head"]], [C.word(7, "악수") + 8, ["Brit2", "Ger3"]],
+        [fr_ + 14, ["SongB1"]], [C.end(5), ["Brit2Head"]], [C.end(6) - 2, ["Brit2Head"]], [C.word(7, "악수") + 8, ["Brit2", "Ger3"]],
         [fb + 16, ["Cross0", "Ger2"]], [fk + 10, ["Ball", "Brit3"]], [C.end(10) - 6, ["Crowd0"]],
         [fa + 12, ["AimGer3", "Ger3Head"]], [C.word(13, "조용한") + 6, ["Ball"]]])
     return 1, frames
