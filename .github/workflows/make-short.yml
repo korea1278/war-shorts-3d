@@ -17,6 +17,9 @@ on:
       from_run:
         description: "이전 실행 번호 — 넣으면 렌더 없이 그 실행의 프레임으로 합치기만"
         default: ""
+      redo_range:
+        description: "일부 프레임만 다시 렌더 (예: 1,180) — from_run과 함께 쓰면 나머지는 이전 실행 프레임 재사용"
+        default: ""
 
 permissions:
   contents: write
@@ -46,6 +49,16 @@ jobs:
         id: plan
         run: |
           python pipeline/plan.py ${{ github.event.inputs.episode }} ${{ github.event.inputs.chunk }} > jobs.json
+          R="${{ github.event.inputs.redo_range }}"
+          if [ -n "$R" ]; then
+            python - "$R" <<'PY'
+          import json, sys
+          a, b = map(int, sys.argv[1].split(","))
+          jobs = [j for j in json.load(open("jobs.json")) if j["b"] >= a and j["a"] <= b]
+          json.dump(jobs, open("jobs.json", "w"))
+          print("다시 렌더할 토막:", [(j["a"], j["b"]) for j in jobs])
+          PY
+          fi
           echo "jobs=$(cat jobs.json)" >> $GITHUB_OUTPUT
       - name: 자체 점검 (대사 프레임에 핵심 물체가 화면 안·안 가려짐)
         continue-on-error: true
@@ -63,7 +76,7 @@ jobs:
 
   render:
     needs: prep
-    if: github.event.inputs.from_run == ''
+    if: github.event.inputs.from_run == '' || github.event.inputs.redo_range != ''
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -95,7 +108,7 @@ jobs:
 
   assemble:
     needs: [prep, render]
-    if: always() && needs.prep.result == 'success' && (needs.render.result == 'success' || github.event.inputs.from_run != '')
+    if: always() && needs.prep.result == 'success' && (needs.render.result == 'success' || (github.event.inputs.from_run != '' && github.event.inputs.redo_range == ''))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -105,13 +118,22 @@ jobs:
         with:
           python-version: "3.11"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q faster-whisper kiwipiepy fonttools
-      - uses: actions/download-artifact@v4
+      - name: 이전 실행 프레임 (from_run)
+        if: github.event.inputs.from_run != ''
+        uses: actions/download-artifact@v4
         with:
           pattern: frames-*
           path: out/frames
           merge-multiple: true
-          run-id: ${{ github.event.inputs.from_run || github.run_id }}
+          run-id: ${{ github.event.inputs.from_run }}
           github-token: ${{ github.token }}
+      - name: 이번에 렌더한 프레임 (일부 다시 렌더면 이전 프레임 위에 덮어씀)
+        if: needs.render.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: out/frames
+          merge-multiple: true
       - name: 소리·자막 합치기 (자막은 실제 발화 시각 + 의미 단위)
         id: asm
         run: python pipeline/assemble.py ${{ github.event.inputs.episode }} out/frames out/final

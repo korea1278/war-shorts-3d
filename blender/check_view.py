@@ -86,7 +86,10 @@ for f, names in checks:
         inside = 0.06 <= v.x <= 0.94 and 0.06 <= v.y <= 0.82 and not (0.28 < v.y < 0.44) and v.z > 0
         origin = cam.matrix_world.translation
         d = (c - origin)
-        own = {x.name for x in tree(o)}
+        top = o
+        while top.parent is not None:  # 같은 사람(뼈대)에 붙은 손·모자 등은 가림으로 치지 않음
+            top = top.parent
+        own = {x.name for x in tree(top)}
         blocked, hobj, start, left = False, None, origin.copy(), d.length * 0.98
         for _ in range(30):  # 렌더에서 숨겨진 물체·자기 자신은 건너뛰고 계속 광선을 쏨
             hit, loc, _n, _i, hobj, _m = sc.ray_cast(dg, start, d.normalized(), distance=left)

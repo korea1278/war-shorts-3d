@@ -426,14 +426,6 @@ def ep06_truce(frames=1500, cues=None):
 
     # ---- 공 ----
     ball = football(Vector((1.4, -0.6, 0.11)))
-    hook = C.word(0, "공을")
-    ball_m = M.emit_mat("BallRing", (1.0, 0.82, 0.3), 5.0)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.3, minor_radius=0.015, location=(1.4, -0.6, 0.02))
-    bring = bpy.context.object
-    bring.name = "BallRing"
-    bring.data.materials.append(ball_m)
-    M.pop_in(bring, hook)
-    M.hide_from(bring, C.start(1))
     kicker, catcher = B[3], G[4]
     fk = C.word(9, "공을")
     Hm.pose(kicker, "stand", fk - 8)
@@ -556,8 +548,76 @@ def ep06_truce(frames=1500, cues=None):
         _cam_station(cam, aim, f, loc, tgt, lens=lens)
         prev = (f, loc, tgt, lens)
 
+    # ==== 초반 훅 (0~5.5초, 2026-12-15 사용자 지시: 이탈 막는 강한 시작) ====
+    # 1) "서로 총을 겨누던 적군이" — 양쪽 참호가 동시에 조준, 붉은 조준선이 카메라 쪽으로 (독일 병사 얼굴 정면)
+    # 2) "함께 공을 찼습니다" — 아침 햇빛으로 바뀌며 영국·독일 병사가 공을 주고받음 (반전)
+    # 훅 키프레임은 모두 다음 문장 시작(카메라 1번 자리 도착) 전에 끝나고, 그 뒤 프레임은 예전과 같음
+    HE = C.start(1)
+    w_aim, w_tog, w_ball = C.word(0, "총을"), C.word(0, "함께"), C.word(0, "공을")
+    for p_ in G + B:
+        Hm.pose(p_, "aim", 1)
+        Hm.pose(p_, "aim", w_tog - 6)
+        Hm.pose(p_, "stand", w_tog + 4)
+        Hm.pose(p_, "stand", HE - 6)
+    hred = M.emit_mat("HookAim", (1.0, 0.1, 0.06), 3.0)
+    for p_ in G + B:
+        ger = p_.name.startswith("Ger")
+        x = p_.location.x
+        a0 = Vector((x + (0.3 if ger else -0.3), (YG - 1.3) if ger else (YB + 1.3), 0.55))  # 총구 높이
+        a1 = Vector((x + rnd.uniform(-0.6, 0.6), (YG - 13.0) if ger else (YB + 13.0), 0.5))  # 조준 방향만 보여 주는 짧은 선
+        ln = M.arc(a0, a1, 0.0, f"HookAim{p_.name}", hred, width=0.015)
+        M.draw_on(ln, w_aim - 4 + (hash(p_.name) % 6), w_aim + 8 + (hash(p_.name) % 6))
+        M.hide_from(ln, w_tog)
+    lib.flashes([Vector((-6, 30, 2)), Vector((8, -32, 2))], [w_aim + 10, C.word(0, "적군") + 2], energy=5000,
+                color=(1.0, 0.45, 0.2), dur=3)
+    # 조명: 밤 → (함께) 아침 햇빛 → 다음 문장 전에 다시 밤 (예전 키와 같은 값)
+    for f, (me, de, wc) in [(w_tog - 4, (1.6, 0.0, (0.04, 0.06, 0.12))), (w_tog + 6, (0.2, 3.6, (0.5, 0.55, 0.62))),
+                            (HE - 8, (0.2, 3.6, (0.5, 0.55, 0.62))), (HE + 2, (1.6, 0.0, (0.04, 0.06, 0.12)))]:
+        moon.data.energy = me
+        day.data.energy = de
+        moon.data.keyframe_insert("energy", frame=f)
+        day.data.keyframe_insert("energy", frame=f)
+        wbg.inputs["Color"].default_value = (*wc, 1)
+        wbg.inputs["Color"].keyframe_insert("default_value", frame=f)
+    # 두 병사와 공 (훅 동안만 보임)
+    huk = Hm.human("HookUK", "uk", loc=(0.3, -1.15, 0.0), rot_z=math.atan2(0.45, -1.0), skin=(0.8, 0.6, 0.47))
+    hde = Hm.human("HookDE", "de", loc=(0.3, 1.15, 0.0), rot_z=math.atan2(0.45, 1.0), skin=(0.78, 0.58, 0.45))
+    hb = football(Vector((0.42, 0.78, 0.11)))
+    hb.name = "HookBall"
+    for o in (huk, hde, hb):
+        M.hide_until(o, w_tog - 6)
+        M.hide_from(o, HE + 3)
+    Hm.pose(hde, "stand", w_tog - 6)
+    Hm.pose(huk, "wave", w_tog)
+    Hm.pose(huk, "stand", w_ball - 10)
+    Hm.pose(hde, "stand", w_ball - 6)
+    Hm.pose(hde, "kick", w_ball)
+    Hm.pose(hde, "stand", w_ball + 12)
+    Hm.pose(huk, "hand_out", w_ball + 10, {"upper_arm.L": (-60, 0, 0)})
+    Hm.pose(huk, "wave", HE - 10)
+    Hm.pose(hde, "wave", HE - 8)
+    hb.keyframe_insert("location", frame=w_ball)
+    hb.location = (0.45, 0.0, 0.75)
+    hb.keyframe_insert("location", frame=w_ball + 7)
+    hb.location = (0.42, -0.75, 0.35)
+    hb.keyframe_insert("location", frame=w_ball + 14)
+    hb.location = (0.42, -0.8, 0.11)
+    hb.keyframe_insert("location", frame=w_ball + 20)
+    # 예전 무인지대 공은 훅 동안 숨김 (뒤는 그대로)
+    ball.hide_render = True
+    ball.keyframe_insert("hide_render", frame=1)
+    ball.hide_render = False
+    ball.keyframe_insert("hide_render", frame=HE + 3)
+    # 카메라: 0번 자리와 1번 자리로 떠나기 전 머무는 키를 훅 위치로 덮어씀
+    hold1 = max(2, min(C.start(1) + 3 - T, C.end(0)), C.start(1) + 3 - 2 * T)
+    _cam_station(cam, aim, 1, V((2.4, 10.6, 0.9)), V((0.9, 13.5, 0.75)), lens=30)
+    _cam_station(cam, aim, w_tog - 8, V((2.0, 11.4, 0.9)), V((0.9, 13.5, 0.75)), lens=34)
+    _cam_station(cam, aim, w_tog + 2, V((5.2, -1.6, 1.5)), V((0.3, 0.1, 1.0)), lens=30)
+    _cam_station(cam, aim, hold1, V((4.6, -1.4, 1.4)), V((0.3, 0.1, 1.0)), lens=32)
+
     bpy.context.scene["checks"] = json.dumps([
-        [hook + 6, ["Ball"]], [fm + 12, ["Measure"]], [ft + 20, ["Tree2", "Ger3Head"]], [fs + 30, ["SongG1"]],
+        [C.word(0, "총을") + 12, ["Ger3Head"]], [C.word(0, "공을") + 8, ["HookBall", "HookUKHead"]],
+        [fm + 12, ["Measure"]], [ft + 20, ["Tree2", "Ger3Head"]], [fs + 30, ["SongG1"]],
         [fr_ + 14, ["SongB1"]], [C.end(5), ["Brit2Head"]], [C.end(6) - 2, ["Brit2Head"]], [C.word(7, "악수") + 8, ["Brit2", "Ger3"]],
         [fb + 16, ["Cross0", "Ger2"]], [fk + 10, ["Ball", "Brit3"]], [C.end(10) - 6, ["Crowd0"]],
         [fa + 12, ["AimGer3", "Ger3Head"]], [C.word(13, "조용한") + 6, ["Ball"]]])
