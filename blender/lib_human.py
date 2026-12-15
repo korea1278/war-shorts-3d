@@ -51,14 +51,17 @@ def _skel():
     return v, e
 
 
-UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33)}
+UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33), "jp": (0.36, 0.34, 0.2), "civ": (0.3, 0.35, 0.45)}
 
 
 def _mat(name, col, rough=0.8, emit=None, es=0.0):
     return lib.mat(name, col, rough=rough, emit=emit, emit_strength=es) if emit else lib.mat(name, col, rough=rough)
 
 
-def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), rifle=False, coat=True):
+def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), rifle=False, coat=True, cloth=None,
+          hair=(0.05, 0.04, 0.03), backpack=False):
+    """side: uk(1914 영국)·de(1914 독일)·jp(2차대전 일본군 전투모)·civ(민간인, 모자 없이 머리카락)
+    cloth: 옷 색 직접 지정 · backpack: 등짐"""
     """사람 한 명. 돌려받는 것: 아마추어 오브젝트(위치·회전은 이것으로)"""
     arm_d = bpy.data.armatures.new(name + "Rig")
     arm = bpy.data.objects.new(name, arm_d)
@@ -97,7 +100,7 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
     me.skin_vertices[0].data[0].use_root = True
     sub = body.modifiers.new("sub", "SUBSURF")
     sub.levels = sub.render_levels = 2
-    uni = _mat(name + "Uniform", UNIFORM[side], 0.85)
+    uni = _mat(name + "Uniform", cloth or UNIFORM[side], 0.85)
     body.data.materials.append(uni)
     body.parent = arm
 
@@ -147,6 +150,27 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
         face.append(bpy.context.object)
         face[-1].scale = (1.0, 0.6, 1)
         face[-1].data.materials.append(dark)
+    elif side == "jp":  # 전투모(천 모자 + 짧은 챙 + 뒷목 가리개)
+        cap = _mat(name + "Cap", (0.4, 0.38, 0.23), 0.9)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.108, location=(0, 0.005, 1.715))
+        face.append(bpy.context.object)
+        face[-1].scale = (1.0, 1.08, 0.72)
+        face[-1].data.materials.append(cap)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.07, depth=0.01, location=(0, -0.095, 1.69))
+        face.append(bpy.context.object)
+        face[-1].scale = (1.0, 0.55, 1)
+        face[-1].data.materials.append(cap)
+        for sx in (-1, 0, 1):  # 뒷목 가리개 천 자락
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.06 * sx, 0.075, 1.6))
+            face.append(bpy.context.object)
+            face[-1].scale = (0.06, 0.008, 0.12)
+            face[-1].rotation_euler = (math.radians(-12), 0, math.radians(30 * sx))
+            face[-1].data.materials.append(cap)
+    elif side == "civ":  # 모자 없이 머리카락
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.104, location=(0, 0.012, 1.69))
+        face.append(bpy.context.object)
+        face[-1].scale = (0.96, 1.04, 0.95)
+        face[-1].data.materials.append(_mat(name + "HairM", hair, 0.7))
     else:  # 뾰족 투구 (천 덮개)
         cover = _mat(name + "Cover", (0.5, 0.48, 0.4), 0.85)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, location=(0, 0.0, 1.71))
@@ -163,6 +187,12 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
     for o in face:
         _bone_attach(o, arm, "head")
     # 외투 자락 (허리~무릎, 엉덩이 뼈에)
+    if backpack:
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0.16, 1.22))
+        bp = bpy.context.object
+        bp.scale = (0.26, 0.14, 0.36)
+        bp.data.materials.append(_mat(name + "Pack", (0.55, 0.22, 0.12), 0.8))
+        _bone_attach(bp, arm, "spine")
     if coat:
         bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.2, radius2=0.15, depth=0.36, location=(0, 0.0, 0.76),
                                         end_fill_type="NOTHING")
@@ -251,6 +281,9 @@ POSES = {
              "upper_arm.R": (20, 0, -35), "spine": (8, 0, 0)},
     "carry": {"upper_arm.L": (-45, 0, 0), "forearm.L": (-60, 0, 0), "upper_arm.R": (-45, 0, 0), "forearm.R": (-60, 0, 0)},
     "sing": {"head": (-14, 0, 0), "upper_arm.L": (-10, 0, 8), "upper_arm.R": (-10, 0, -8)},
+    "read": {"upper_arm.L": (-50, 0, 0), "forearm.L": (-55, 0, 0), "upper_arm.R": (-50, 0, 0), "forearm.R": (-55, 0, 0),
+             "head": (14, 0, 0)},
+    "hands_up": {"upper_arm.L": (0, 0, 150), "upper_arm.R": (0, 0, -150), "forearm.L": (0, 0, 15), "forearm.R": (0, 0, -15)},
     "kneel": {"thigh.L": (-90, 0, 0), "shin.L": (90, 0, 0), "thigh.R": (0, 0, 0), "shin.R": (90, 0, 0)},
 }
 DROP = {"crouch": -0.42, "kneel": -0.45}  # 자세에 따라 몸 전체를 내려 발이 땅에 닿게

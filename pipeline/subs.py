@@ -5,7 +5,9 @@
    받아쓰기(STT) 결과는 시각을 재는 데만 쓰고 글자로는 쓰지 않는다(동음이의어·고유명사 오류 방지).
 2. 의미 단위로 끊기: 형태소 분석(kiwipiepy)으로 연결어미·조사·문장부호 뒤에서 끊고,
    관형사·관형형(~ㄴ/는/을)·'의'·한 글자 낱말·보조 용언(사 주다) 앞뒤는 끊지 않는다.
-   한 블록 공백 포함 12~16자(1줄), 길어도 2줄.
+   한 블록 공백 포함 12~18자(1줄) — 어절(띄어쓰기) 단위로만 끊고 낱말 중간은 절대 안 끊음(2026-12-15).
+   18자를 넘으면 어절째 다음 자막으로, 쉼표·문장 부호 자리에서 먼저 끊고, 날짜·숫자+단위는 한 자막에.
+   화면 자막·SRT에서 마침표·쉼표는 빼고 물음표·느낌표만 남김(대본·TTS에는 그대로).
 3. 싱크: 블록 시작 = 첫 낱말의 발화 시작, 끝 = 마지막 낱말의 발화 끝.
    다음 블록과 0.5초 안으로 이어지면 끊기지 않게 다음 시작 직전까지 붙이고, 겹치지 않게 한다.
 
@@ -20,7 +22,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MIN_C, GOOD_LO, GOOD_HI, MAX_C = 6, 12, 16, 18
+MIN_C, GOOD_LO, GOOD_HI, MAX_C = 6, 12, 18, 18  # 2026-12-15: 한 자막 공백 포함 12~18자, 18자 넘으면 어절째 다음 자막으로
 
 
 def norm(s):
@@ -209,7 +211,7 @@ def chunk_line(words, text):
         L = blen(i, j)
         c = 0.0
         if L > MAX_C and j - i > 1:
-            c += 50 + (L - MAX_C) * 5
+            c += 500 + (L - MAX_C) * 50  # 사실상 금지
         elif L > GOOD_HI:
             c += (L - GOOD_HI) * 2.5
         elif L < GOOD_LO:
@@ -272,8 +274,10 @@ def build(ep, audio=None):
         else:
             b["end"] = b["end"] + 0.15 if nxt is None else min(b["end"] + 0.15, nxt - 0.02)
         b["end"] = max(b["end"], b["start"] + 0.35)
-        # 마침표는 자막에서 뺌 (2026-12-14 사용자 지시) — 숫자 속 소수점(1.5)·말줄임표(…)는 그대로
-        b["text"] = re.sub(r"(?<!\d)\.|\.(?!\d)", "", b["text"]).strip()
+        # 자막 구두점: 마침표·쉼표 등은 빼고 물음표·느낌표만 남김 (2026-12-14·15 사용자 지시)
+        # — 숫자 속 소수점(1.5)·천 단위 쉼표(100,000)는 그대로. 끊는 자리는 빼기 전에 쉼표·부호 위치로 이미 정해짐
+        b["text"] = re.sub(r"(?<!\d)[.,;:]|[.,;:](?!\d)", "", b["text"])
+        b["text"] = re.sub(r"\s+", " ", b["text"]).strip()
         b["text"] = two_lines(b["text"])
         b["start"], b["end"] = round(b["start"], 3), round(b["end"], 3)
     out = {"source": src, "match": ratio, "blocks": blocks}

@@ -1,0 +1,33 @@
+{
+  "id": "ep07-onoda",
+  "title": ["전쟁이 끝난 줄 모르고", "[29년]을 싸운 병사"],
+  "voice": "0mlAtfsvMzFpppUuNWkV",
+  "model": "eleven_v3",
+  "tail": 1.6,
+  "ambience": "jungle",
+  "sfx_gen": {"jungle": "dense tropical jungle ambience, insects and distant birds, humid, no music, no voices",
+              "leaves": "large jungle leaves pushed aside quickly, close rustle, no voices, no music",
+              "paper": "many paper leaflets fluttering down from the sky, no voices, no music"},
+  "bgm": [["tension", 0], ["drone", "L4"], ["somber", "L10"]],
+  "lines": [
+    {"say": "천구백칠십사 년. 전쟁이 끝난 지 이십구 년.", "t": "1974년. 전쟁이 끝난 지 29년.", "shot": "ep07_jungle",
+     "ov": [{"type": "count", "from": 1945, "to": 1974, "suf": "년", "fmt": "plain"}],
+     "fx": [{"type": "sfx", "name": "leaves", "at": 0.05}]},
+    {"say": "필리핀 정글 속에서, 한 병사가 아직도 총을 겨누고 있었습니다."},
+    {"say": "일본군 장교 오노다 히로오.", "ov": [{"type": "tag", "text": "1944년 | 필리핀 루방섬"}]},
+    {"say": "섬에 올 때 받은 명령은 단 하나였죠.", "t": "섬에 올 때 받은 명령은 단 하나였죠."},
+    {"say": "절대 항복하지 말 것.", "t": "“절대 항복하지 말 것”", "ov": [{"type": "punch", "text": "항복 금지", "color": "red"}]},
+    {"say": "천구백사십오 년, 하늘에서 전쟁이 끝났다는 전단이 쏟아집니다.", "t": "1945년, 하늘에서 전쟁이 끝났다는 전단이 쏟아집니다.",
+     "fx": [{"type": "sfx", "name": "paper", "at": 0.3}]},
+    {"say": "하지만 그는 적의 속임수라고 믿었죠."},
+    {"say": "함께 숨어 있던 동료 셋은 하나둘 떠나거나 숨졌고, 마지막엔 혼자 남았습니다."},
+    {"say": "그 사이 섬 주민 약 삼십 명이 목숨을 잃었습니다.", "t": "그 사이 섬 주민 약 30명이 목숨을 잃었습니다."},
+    {"say": "천구백칠십사 년, 한 일본 청년이 정글에서 그를 찾아냅니다.", "t": "1974년, 한 일본 청년이 정글에서 그를 찾아냅니다."},
+    {"say": "그래도 그는 말했습니다. 상관의 명령 없이는 못 내려간다."},
+    {"say": "결국 옛 상관이 직접 섬에 와서, 작전을 멈추라는 명령서를 읽어 줍니다."},
+    {"say": "이십구 년 만에, 그는 총을 내려놓았습니다.", "t": "29년 만에, 그는 총을 내려놓았습니다.",
+     "ov": [{"type": "punch", "text": "29년"}]},
+    {"say": "명령 한 줄이, 한 사람의 인생을 그렇게 붙잡아 두었던 겁니다."},
+    {"say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.", "ov": [{"type": "cta"}]}
+  ]
+}

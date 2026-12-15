@@ -190,7 +190,8 @@ def build_ass(sc, tm, total, subs_data=None):
                     t0 = s + span * k / (steps + 1)
                     t1_ = s + span * (k + 1) / (steps + 1) if k < steps else hold
                     pop = "{\\t(0,120,\\fscx115\\fscy115)\\t(120,260,\\fscx100\\fscy100)}" if k == steps else ""
-                    ev.append(f"Dialogue: 4,{ts_ass(t0)},{ts_ass(t1_)},Count,,0,0,0,,{{\\pos(540,800)}}{pop}{pre}{v:,}{suf}")
+                    vs = str(v) if ov.get("fmt") == "plain" else format(v, ",")  # 연도는 쉼표 없이
+                    ev.append(f"Dialogue: 4,{ts_ass(t0)},{ts_ass(t1_)},Count,,0,0,0,,{{\\pos(540,800)}}{pop}{pre}{vs}{suf}")
             elif ov["type"] == "punch":
                 col = "{\\c&H2B2BFF&}" if ov.get("color") == "red" else ""
                 at = s + (e - s) * 0.35
