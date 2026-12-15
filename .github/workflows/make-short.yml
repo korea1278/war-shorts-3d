@@ -15,7 +15,7 @@ on:
         description: "서버 한 대가 맡을 프레임 수"
         default: "30"
       from_run:
-        description: "이전 실행 번호 — 넣으면 렌더 없이 그 실행의 프레임으로 합치기만"
+        description: "이전 실행 번호(쉼표로 여러 개 가능, 뒤가 앞을 덮어씀) — 넣으면 렌더 없이 그 프레임으로 합치기만"
         default: ""
       redo_range:
         description: "일부 프레임만 다시 렌더 (예: 1,180) — from_run과 함께 쓰면 나머지는 이전 실행 프레임 재사용"
@@ -118,15 +118,18 @@ jobs:
         with:
           python-version: "3.11"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q faster-whisper kiwipiepy fonttools
-      - name: 이전 실행 프레임 (from_run)
+      - name: 이전 실행 프레임 (from_run — 쉼표로 여러 개면 뒤 실행이 앞 실행 프레임을 덮어씀)
         if: github.event.inputs.from_run != ''
-        uses: actions/download-artifact@v4
-        with:
-          pattern: frames-*
-          path: out/frames
-          merge-multiple: true
-          run-id: ${{ github.event.inputs.from_run }}
-          github-token: ${{ github.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out/frames
+          for R in $(echo "${{ github.event.inputs.from_run }}" | tr ',' ' '); do
+            rm -rf tmp_dl && gh run download "$R" --pattern 'frames-*' --dir tmp_dl
+            for d in tmp_dl/*/; do cp -r "$d". out/frames/; done
+            echo "실행 $R 프레임 $(find tmp_dl -name '*.png' | wc -l)장"
+          done
+          rm -rf tmp_dl
       - name: 이번에 렌더한 프레임 (일부 다시 렌더면 이전 프레임 위에 덮어씀)
         if: needs.render.result == 'success'
         uses: actions/download-artifact@v4
