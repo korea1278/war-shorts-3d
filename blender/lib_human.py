@@ -51,7 +51,7 @@ def _skel():
     return v, e
 
 
-UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33), "jp": (0.36, 0.34, 0.2), "civ": (0.3, 0.35, 0.45)}
+UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33), "jp": (0.36, 0.34, 0.2), "civ": (0.3, 0.35, 0.45), "ukcdo": (0.4, 0.36, 0.22), "de2": (0.34, 0.37, 0.34)}
 
 
 def _mat(name, col, rough=0.8, emit=None, es=0.0):
@@ -59,7 +59,7 @@ def _mat(name, col, rough=0.8, emit=None, es=0.0):
 
 
 def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), rifle=False, coat=True, cloth=None,
-          hair=(0.05, 0.04, 0.03), backpack=False):
+          hair=(0.05, 0.04, 0.03), backpack=False, lod=2):
     """side: uk(1914 영국)·de(1914 독일)·jp(2차대전 일본군 전투모)·civ(민간인, 모자 없이 머리카락)
     cloth: 옷 색 직접 지정 · backpack: 등짐"""
     """사람 한 명. 돌려받는 것: 아마추어 오브젝트(위치·회전은 이것으로)"""
@@ -99,7 +99,7 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
         me.skin_vertices[0].data[i].radius = (rx, ry)
     me.skin_vertices[0].data[0].use_root = True
     sub = body.modifiers.new("sub", "SUBSURF")
-    sub.levels = sub.render_levels = 2
+    sub.levels = sub.render_levels = lod  # 군중은 1로 가볍게
     uni = _mat(name + "Uniform", cloth or UNIFORM[side], 0.85)
     body.data.materials.append(uni)
     body.parent = arm
@@ -135,7 +135,7 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
     face.append(bpy.context.object)
     face[-1].scale = (0.035, 0.006, 0.006)
     face[-1].data.materials.append(_mat(name + "Lip", (0.45, 0.22, 0.2), 0.6))
-    if side == "uk":  # 콧수염 (1914 영국 병사 흔함)
+    if side in ("uk", "ukcdo"):  # 콧수염
         bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.097, 1.632))
         face.append(bpy.context.object)
         face[-1].scale = (0.05, 0.01, 0.012)
@@ -166,6 +166,27 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
             face[-1].scale = (0.06, 0.008, 0.12)
             face[-1].rotation_euler = (math.radians(-12), 0, math.radians(30 * sx))
             face[-1].data.materials.append(cap)
+    elif side == "ukcdo":  # 2차대전 영국 코만도: 초록 베레모(왼쪽으로 기울임)
+        beret = _mat(name + "Beret", (0.08, 0.2, 0.08), 0.9)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.115, location=(0.025, 0.0, 1.74))
+        face.append(bpy.context.object)
+        face[-1].scale = (1.05, 1.0, 0.42)
+        face[-1].rotation_euler = (0, math.radians(-14), 0)
+        face[-1].data.materials.append(beret)
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.098, minor_radius=0.012, location=(0, 0, 1.71))
+        face.append(bpy.context.object)
+        face[-1].data.materials.append(_mat(name + "Band", (0.1, 0.08, 0.05), 0.7))
+    elif side == "de2":  # 2차대전 독일군 철모(M35: 둥근 머리 + 귀·목을 덮는 챙)
+        helm = _mat(name + "Helm", (0.26, 0.28, 0.25), 0.5)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.125, location=(0, 0.005, 1.7))
+        face.append(bpy.context.object)
+        face[-1].scale = (1.0, 1.08, 0.85)
+        face[-1].data.materials.append(helm)
+        bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.15, radius2=0.12, depth=0.08, location=(0, 0.01, 1.64),
+                                        end_fill_type="NOTHING")
+        face.append(bpy.context.object)
+        face[-1].scale = (1.0, 1.08, 1)
+        face[-1].data.materials.append(helm)
     elif side == "civ":  # 모자 없이 머리카락
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.104, location=(0, 0.012, 1.69))
         face.append(bpy.context.object)
