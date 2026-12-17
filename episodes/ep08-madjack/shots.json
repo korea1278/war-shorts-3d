@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1630,
+ "shots": [
+  {
+   "key": "00_ep08_madjack",
+   "shot": "ep08_madjack",
+   "frames": 1630,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
