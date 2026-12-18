@@ -35,6 +35,15 @@ if "cues" in fn.__code__.co_varnames[:fn.__code__.co_argcount]:
     print("cues:", "있음" if kw["cues"] else "없음(글자 수로 어림)", flush=True)
 f0, f1 = fn(frames=int(opts.get("frames", 120)), **kw)
 sc.frame_start, sc.frame_end = f0, f1
+if "look" not in opts and opts.get("ep"):  # 대본 script.json의 "look": 2 → 화면 표준 v2
+    sp = os.path.join(lib.ROOT, "episodes", opts["ep"], "script.json")
+    if os.path.exists(sp):
+        lk = json.load(open(sp, encoding="utf-8")).get("look")
+        if lk:
+            opts["look"] = str(lk)
+if opts.get("look") == "2":  # 화면 표준 v2 (blender/look_v2.py)
+    import look_v2
+    look_v2.apply(sc)
 
 if "range" in opts:  # 나눠 렌더: --range 1,20
     a, b = [int(x) for x in opts["range"].split(",")]
@@ -44,6 +53,19 @@ if "range" in opts:  # 나눠 렌더: --range 1,20
 elif "still" in opts:
     for f in [int(x) for x in opts["still"].split(",")]:
         sc.frame_set(f)
+        if "closeup" in opts:  # 시험용 클로즈업: --closeup 물체이름,거리 (지금 카메라 방향 그대로 피사체 앞으로)
+            import mathutils
+            on, dist = (opts["closeup"].split(",") + ["1.6"])[:2]
+            tgt = bpy.data.objects[on].matrix_world.translation.copy()
+            c0 = sc.camera.matrix_world.translation.copy()
+            cc = bpy.data.objects.new("CloseCam", bpy.data.cameras.new("CloseCam"))
+            sc.collection.objects.link(cc)
+            cc.data.lens = 40
+            cc.location = tgt + (c0 - tgt).normalized() * float(dist)
+            cc.rotation_euler = (tgt - cc.location).to_track_quat("-Z", "Y").to_euler()
+            for ch in [o for o in bpy.data.objects if o.parent == sc.camera and o.name.startswith("Look")]:
+                ch.parent = cc
+            sc.camera = cc
         sc.render.filepath = os.path.join(out, f"{name}_still_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
 else:
