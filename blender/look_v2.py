@@ -82,6 +82,8 @@ def apply(sc, key=350, ambient=1.0, night=False):
     if w and w.use_nodes:
         bg = w.node_tree.nodes.get("Background")
         if bg:
+            if sc.get("night"):
+                night = True
             if sc.get("own_sky"):
                 pass
             elif night:

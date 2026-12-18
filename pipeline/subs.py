@@ -219,7 +219,9 @@ def chunk_line(words, text):
     def cost(i, j):
         L = blen(i, j)
         c = 0.0
-        if L > MAX_C and j - i > 1:
+        if L > MAX_C and j - i > 1 and MAX_C <= 10 and L <= MAX_C + 4 and all(sc[k] <= -3.5 for k in range(i, j - 1)):
+            c += (L - MAX_C) * 3  # 짧은 자막: 날짜·'방독 두건'처럼 끊으면 안 되는 덩어리는 14자까지 허용 (2026-12-18)
+        elif L > MAX_C and j - i > 1:
             c += 500 + (L - MAX_C) * 50  # 사실상 금지
         elif L > GOOD_HI:
             c += (L - GOOD_HI) * 2.5
@@ -247,7 +249,7 @@ def chunk_line(words, text):
 
 def two_lines(text):
     """16자를 넘는 블록(한 낱말이 길 때 등)은 2줄로"""
-    if len(text) <= GOOD_HI or " " not in text:
+    if len(text) <= max(GOOD_HI, 14 if MAX_C <= 10 else 0) or " " not in text:
         return text
     sp = [m.start() for m in re.finditer(" ", text)]
     k = min(sp, key=lambda p: abs(p - len(text) / 2))

@@ -51,7 +51,7 @@ def _skel():
     return v, e
 
 
-UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33), "jp": (0.36, 0.34, 0.2), "civ": (0.3, 0.35, 0.45), "ukcdo": (0.4, 0.36, 0.22), "de2": (0.34, 0.37, 0.34)}
+UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33), "jp": (0.36, 0.34, 0.2), "civ": (0.3, 0.35, 0.45), "ukcdo": (0.4, 0.36, 0.22), "de2": (0.34, 0.37, 0.34), "fr": (0.13, 0.19, 0.42), "drv": (0.12, 0.12, 0.15)}
 
 
 def _mat(name, col, rough=0.8, emit=None, es=0.0):
@@ -205,6 +205,29 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
         face.append(bpy.context.object)
         face[-1].scale = (1.0, 0.55, 1)
         face[-1].data.materials.append(dark)
+    if side == "fr":  # 1914 프랑스 보병 케피(붉은 윗면 + 남색 띠 + 검은 챙)
+        red = _mat(name + "KepiRed", (0.62, 0.05, 0.05), 0.8)
+        navy = _mat(name + "KepiBand", (0.1, 0.12, 0.3), 0.8)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.1, depth=0.05, location=(0, 0.0, 1.745))
+        face.append(bpy.context.object)
+        face[-1].data.materials.append(navy)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.092, depth=0.075, location=(0, 0.01, 1.805))
+        face.append(bpy.context.object)
+        face[-1].rotation_euler.x = math.radians(-8)
+        face[-1].data.materials.append(red)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.07, depth=0.01, location=(0, -0.09, 1.73))
+        face.append(bpy.context.object)
+        face[-1].scale = (1.0, 0.55, 1)
+        face[-1].rotation_euler.x = math.radians(12)
+        face[-1].data.materials.append(dark)
+    elif side == "drv":  # 1914 택시 기사 챙 모자
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.108, depth=0.06, location=(0, 0.005, 1.765))
+        face.append(bpy.context.object)
+        face[-1].data.materials.append(_mat(name + "DrvCap", (0.06, 0.06, 0.07), 0.6))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.075, depth=0.01, location=(0, -0.09, 1.74))
+        face.append(bpy.context.object)
+        face[-1].scale = (1.0, 0.55, 1)
+        face[-1].data.materials.append(dark)
     for o in face:
         _bone_attach(o, arm, "head")
     # 외투 자락 (허리~무릎, 엉덩이 뼈에)
@@ -229,11 +252,18 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
         belt.scale = (1.0, 0.78, 1)
         belt.data.materials.append(_mat(name + "Belt", (0.22, 0.16, 0.09) if side == "uk" else (0.08, 0.07, 0.06), 0.6))
         _bone_attach(belt, arm, "spine")
+    if side == "fr":  # 붉은 바지 (외투 자락 아래로 보이는 허벅지)
+        red_t = _mat(name + "Garance", (0.6, 0.06, 0.05), 0.85)
+        for s_, sx in (("L", 1), ("R", -1)):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.068, depth=0.3, location=(0.105 * sx, 0.005, 0.42))
+            tr = bpy.context.object
+            tr.data.materials.append(red_t)
+            _bone_attach(tr, arm, f"thigh.{s_}")
     # 장화
     for s, sx in (("L", 1), ("R", -1)):
         bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.05, depth=0.26, location=(0.11 * sx, 0.01, 0.18))
         bt = bpy.context.object
-        bt.data.materials.append(dark if side == "de" else _mat(name + "Puttee", (0.36, 0.31, 0.19), 0.9))
+        bt.data.materials.append(dark if side in ("de", "drv") else _mat(name + "Puttee", (0.3, 0.2, 0.1) if side == "fr" else (0.36, 0.31, 0.19), 0.9))
         _bone_attach(bt, arm, f"shin.{s}")
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.05, location=(0.11 * sx, -0.06, 0.035))
         sh = bpy.context.object
@@ -305,9 +335,13 @@ POSES = {
     "read": {"upper_arm.L": (-50, 0, 0), "forearm.L": (-55, 0, 0), "upper_arm.R": (-50, 0, 0), "forearm.R": (-55, 0, 0),
              "head": (14, 0, 0)},
     "hands_up": {"upper_arm.L": (0, 0, 150), "upper_arm.R": (0, 0, -150), "forearm.L": (0, 0, 15), "forearm.R": (0, 0, -15)},
+    "sit": {"thigh.L": (-85, 0, 0), "shin.L": (85, 0, 0), "thigh.R": (-85, 0, 0), "shin.R": (85, 0, 0),
+            "upper_arm.L": (-30, 0, 0), "forearm.L": (-40, 0, 0), "upper_arm.R": (-30, 0, 0), "forearm.R": (-40, 0, 0)},
+    "drive": {"thigh.L": (-85, 0, 0), "shin.L": (85, 0, 0), "thigh.R": (-85, 0, 0), "shin.R": (85, 0, 0),
+              "upper_arm.L": (-55, 0, 0), "forearm.L": (-45, 0, 0), "upper_arm.R": (-55, 0, 0), "forearm.R": (-45, 0, 0)},
     "kneel": {"thigh.L": (-90, 0, 0), "shin.L": (90, 0, 0), "thigh.R": (0, 0, 0), "shin.R": (90, 0, 0)},
 }
-DROP = {"crouch": -0.42, "kneel": -0.45}  # 자세에 따라 몸 전체를 내려 발이 땅에 닿게
+DROP = {"crouch": -0.42, "kneel": -0.45, "sit": -0.42, "drive": -0.42}  # 자세에 따라 몸 전체를 내려 발이 땅에 닿게
 
 
 def pose(arm, name, frame, extra=None):
