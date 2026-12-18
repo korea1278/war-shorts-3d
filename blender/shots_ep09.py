@@ -417,13 +417,13 @@ def ep09_ypres(frames=1800, cues=None):
         mask.scale = (1.0, 1.06, 1.0)
         mask.data.materials.append(white)
         Hm._bone_attach(mask, tom, "head")
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.145, location=(0, 0.0, 1.635))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.165, location=(0, 0.0, 1.655))
         hood = bpy.context.object
         hood.name = "TomHood"
-        hood.scale = (1.0, 1.06, 1.32)
+        hood.scale = (1.0, 1.04, 1.28)
         hood.data.materials.append(flannel)
         bpy.ops.object.shade_smooth()
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.152, 1.685))
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.168, 1.69))
         win = bpy.context.object
         win.name = "TomHoodWindow"
         win.scale = (0.13, 0.02, 0.055)
@@ -665,7 +665,7 @@ def ep09_ypres(frames=1800, cues=None):
     T.add(f_hood, (0.05, -0.4, -0.33), th + V((0, 0, -0.05)), lens=40, push=0.06, fstop=4)    # 방독 두건
     T.add(C.start(12), (6, -7.5, 5), (0, 5, -1.0), lens=26, push=0.04)                     # 노을 속 참호
     T.add(C.word(12, "공기는"), (0.25, -0.75, -1.25), th + V((0, 0, -0.08)), lens=28, push=0.06)
-    T.add(C.start(13), (0.0, -0.95, -0.42), th + V((0, 0, -0.1)), lens=30, push=0.1)
+    T.add(C.start(13), (0.0, -0.78, -0.42), th + V((0, 0, -0.1)), lens=30, push=0.1)
     T.build()
 
     sc["checks"] = json.dumps([
