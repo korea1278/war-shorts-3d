@@ -207,6 +207,10 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
     loud = json.load(open(os.path.join(AUD, "loudness.json")))
     inputs, filters, labels = [narr], ["[0:a]aresample=48000,aformat=channel_layouts=stereo[n]"], ["[n]"]
 
+    # 대본 "mix"로 소리 크기 조절 (2026-12-18 화면 표준 v2: 소리 바닥을 더 크게, 마지막 -14 LUFS)
+    mx = {"bgm": -24, "amb": -30, "sfx": -24, "whoosh": -28, "lufs": -15}
+    mx.update(sc.get("mix", {}))
+
     def add(path, label, gain_db, start, end=None, loop=False, fade=0.8):
         idx = len(inputs)
         inputs.append(path)
@@ -214,6 +218,8 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
         if loop and end is not None:
             f += f",aloop=loop=-1:size=2e9,atrim=0:{end - start:.3f}"
             f += f",afade=t=in:d={fade},afade=t=out:st={max(0, end - start - fade):.3f}:d={fade}"
+        elif end is not None:  # 효과음 길이 자르기 (대본 fx "dur")
+            f += f",atrim=0:{end - start:.3f},afade=t=out:st={max(0, end - start - 0.4):.3f}:d=0.4"
         f += f",volume={gain_db:.1f}dB,adelay={int(start * 1000)}|{int(start * 1000)}[{label}]"
         filters.append(f)
         labels.append(f"[{label}]")
@@ -227,13 +233,13 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
     bg = [(n, line_t(t)) for n, t in sc["bgm"]]
     for k, (name, t0) in enumerate(bg):
         t1 = bg[k + 1][1] + 1.0 if k + 1 < len(bg) else total
-        add(os.path.join(AUD, f"{name}.mp3"), f"b{k}", (L - 24) - loud[name], t0, t1, loop=True, fade=1.2)
+        add(os.path.join(AUD, f"{name}.mp3"), f"b{k}", (L + mx["bgm"]) - loud[name], t0, t1, loop=True, fade=1.2)
     # 바탕 소리 앰비언스 (-32dB) — 대본 ambience (기본 바람, 2편은 바다)
     amb = os.path.join(AUD, f"sfx_{sc.get('ambience', 'wind')}.mp3")
     if not os.path.exists(amb):
         amb = os.path.join(AUD, "sfx_wind.mp3")
     al = loud.get(os.path.basename(amb)[:-4]) or lufs(amb)
-    add(amb, "wind", (L - 30) - al, 0, total, loop=True, fade=1.5)
+    add(amb, "wind", (L + mx["amb"]) - al, 0, total, loop=True, fade=1.5)
     # 말발굽: 달리는 장면 동안 (-25dB)
     hp = os.path.join(AUD, "sfx_hooves.mp3")
     if os.path.exists(hp):
@@ -244,8 +250,9 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
                 t0 = s["start_frame"] / FPS
                 add(hp, f"h{s['key'][:2]}", (L - 25) - hl, t0, t0 + s["frames"] / FPS, loop=True, fade=0.4)
     # 장면 큰 전환에만 낮은 스윕 (-28dB)
-    for li in (3, 7, 13):
-        add(os.path.join(AUD, "sfx_whoosh.mp3"), f"w{li}", (L - 28) - loud["sfx_whoosh"], max(0, tm["lines"][li]["start"] - 0.45))
+    for li in sc.get("whoosh", (3, 7, 13)):
+        if li < len(tm["lines"]):
+            add(os.path.join(AUD, "sfx_whoosh.mp3"), f"w{li}", (L + mx["whoosh"]) - loud["sfx_whoosh"], max(0, tm["lines"][li]["start"] - 0.45))
     # 대본에 적은 효과음 (먼 포성 -24dB · 심장 소리 -26dB)
     for i, l in enumerate(sc["lines"]):
         s, e = tm["lines"][i]["start"], tm["lines"][i]["end"]
@@ -256,11 +263,12 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
             elif fx["type"] == "sfx":  # 대본 sfx_gen으로 만든 효과음 (-24dB)
                 sp_ = os.path.join(AUD, f"sfx_{fx['name']}.mp3")
                 if os.path.exists(sp_):
-                    add(sp_, f"x{i}_{k}", (L - 24) - lufs(sp_), t)
+                    add(sp_, f"x{i}_{k}", (L + mx["sfx"] + fx.get("db", 0)) - lufs(sp_), t,
+                        end=(t + fx["dur"]) if "dur" in fx else None)
             elif fx["type"] == "heartbeat":
                 add(os.path.join(AUD, "sfx_heartbeat.mp3"), f"hb{i}", (L - 26) - loud["sfx_heartbeat"], t)
     filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"
-                   f"apad,atrim=0:{total:.3f},loudnorm=I=-15:TP=-1.5:LRA=11[out]")
+                   f"apad,atrim=0:{total:.3f},loudnorm=I={mx['lufs']}:TP=-1.5:LRA=11[out]")
     cmd = ["ffmpeg", "-y", "-v", "error"]
     for p in inputs:
         cmd += ["-i", p]

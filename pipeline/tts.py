@@ -129,7 +129,8 @@ def main(ep):
             spans.append({"start": round(t0s[k], 3), "end": round(t1s[e], 3)})
             pos = e + 1
         print("나레이션 생성", flush=True)
-    lines_t, remap = tighten(adir, spans)
+    kp = float(sc.get("pause", 0.32))  # 화면 표준 v2: 문장 사이 쉼을 더 짧게 (참고 영상은 거의 안 쉼)
+    lines_t, remap = tighten(adir, spans, keep=kp, min_sil=max(0.3, kp + 0.1))
     # 글자별 발화 시각(자막 싱크용)도 쉼 줄인 오디오 기준으로 옮겨 저장 — subs.py가 사용
     rawal = os.path.join(d, "alignment_raw.json")
     if os.path.exists(rawal):

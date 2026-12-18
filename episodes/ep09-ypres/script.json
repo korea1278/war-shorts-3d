@@ -1,0 +1,169 @@
+{
+ "id": "ep09-ypres",
+ "title": [
+  "참호가 [무덤]이 된",
+  "{초록 구름}의 정체"
+ ],
+ "voice": "0mlAtfsvMzFpppUuNWkV",
+ "model": "eleven_v3",
+ "tail": 1.6,
+ "look": 2,
+ "sub_len": "short",
+ "pause": 0.18,
+ "mix": {
+  "bgm": -21,
+  "amb": -24,
+  "sfx": -19,
+  "whoosh": -24,
+  "lufs": -14
+ },
+ "whoosh": [
+  1,
+  4,
+  8,
+  11
+ ],
+ "ambience": "trench_wind",
+ "sfx_gen": {
+  "trench_wind": "open battlefield ambience in spring afternoon, steady wind, very distant artillery rumble, no music, no voices",
+  "hiss": "heavy pressurized gas hissing out of a steel cylinder valve, long continuous hiss, no voices, no music",
+  "valve": "rusty metal valve wheel turned by hand, squeaky metallic creak and clunk, close, no voices, no music",
+  "bullets": "rifle bullets whizzing past close overhead with cracks, no explosions, no voices, no music",
+  "water": "water poured from a metal canteen onto cloth, splashing, close, no voices, no music"
+ },
+ "bgm": [
+  [
+   "tension",
+   0
+  ],
+  [
+   "drone",
+   "L4"
+  ],
+  [
+   "somber",
+   "L11"
+  ]
+ ],
+ "lines": [
+  {
+   "say": "만약 당신이 이 참호에 있는데, 누런 초록 구름이 밀려온다면?",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "hiss",
+     "at": 0.45,
+     "db": -2,
+     "dur": 2.5
+    }
+   ],
+   "shot": "ep09_ypres"
+  },
+  {
+   "say": "천구백십오 년 사월 이십이 일, 벨기에 이프르.",
+   "t": "1915년 4월 22일, 벨기에 이프르.",
+   "ov": [
+    {
+     "type": "tag",
+     "text": "1915년 4월 22일 | 벨기에 이프르"
+    }
+   ]
+  },
+  {
+   "say": "독일군이 가스통 오천칠백삼십 개의 밸브를 한꺼번에 열었습니다.",
+   "t": "독일군이 가스통 5,730개의 밸브를 한꺼번에 열었습니다.",
+   "ov": [
+    {
+     "type": "count",
+     "from": 0,
+     "to": 5730,
+     "suf": "개"
+    }
+   ],
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "valve",
+     "at": 0.45,
+     "dur": 1.2
+    },
+    {
+     "type": "sfx",
+     "name": "hiss",
+     "at": 0.75,
+     "dur": 4.0
+    }
+   ]
+  },
+  {
+   "say": "백오십 톤이 넘는 염소 가스가 바람을 타고 흘러옵니다.",
+   "t": "150톤이 넘는 염소 가스가 바람을 타고 흘러옵니다."
+  },
+  {
+   "say": "그런데 이 가스는, 공기보다 두 배 반이나 무겁습니다.",
+   "t": "그런데 이 가스는, 공기보다 2.5배나 무겁습니다.",
+   "ov": [
+    {
+     "type": "punch",
+     "text": "공기의 2.5배"
+    }
+   ]
+  },
+  {
+   "say": "그래서 몸을 숨기던 참호 바닥으로, 흘러내려 고이죠."
+  },
+  {
+   "say": "숨어 있으면 가스에, 올라가면 총알에 맞는 상황.",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "bullets",
+     "at": 0.55,
+     "dur": 2.2
+    }
+   ]
+  },
+  {
+   "say": "그때 화학을 배운 캐나다 병사들이, 방법을 알려 줍니다."
+  },
+  {
+   "say": "천을 적셔서, 코와 입을 막아라!",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "water",
+     "at": 0.15,
+     "dur": 1.8
+    }
+   ]
+  },
+  {
+   "say": "물이 없으면, 오줌이라도.",
+   "ov": [
+    {
+     "type": "punch",
+     "text": "물 대신 오줌!",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "say": "젖은 천에 염소가 붙잡혀, 폐로 덜 들어갔거든요."
+  },
+  {
+   "say": "약 육 주 뒤, 이 천은 눈 창이 달린 방독 두건이 됩니다.",
+   "t": "약 6주 뒤, 이 천은 눈 창이 달린 방독 두건이 됩니다."
+  },
+  {
+   "say": "참호는 총알은 막았지만, 공기는 막지 못했던 겁니다."
+  },
+  {
+   "say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.",
+   "ov": [
+    {
+     "type": "cta"
+    }
+   ]
+  }
+ ]
+}

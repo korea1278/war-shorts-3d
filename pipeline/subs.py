@@ -23,6 +23,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MIN_C, GOOD_LO, GOOD_HI, MAX_C = 6, 12, 18, 18  # 2026-12-15: 한 자막 공백 포함 12~18자, 18자 넘으면 어절째 다음 자막으로
+SHORT = (4, 6, 10, 10)  # 2026-12-18 짧은 자막(참고 영상식, 낱말 1~2개) — 대본 "sub_len": "short"이면 이것으로
 
 
 def norm(s):
@@ -172,8 +173,10 @@ def break_scores(text):
             sc += 3 if form not in ("어", "아", "게", "지") else 0.5
         elif tag in ("JKS", "JX", "JKO"):
             sc += 1.6
-        elif tag in ("JKB", "JC"):
+        elif tag == "JKB":
             sc += 1.2
+        elif tag == "JC":  # 'A와 B'·'칼과 활'은 한 덩어리 (2026-12-18)
+            sc -= 3
         if tag in ("ETM", "MM", "JKG", "XPN") or tag.startswith("SN"):
             sc -= 4
         if len(norm(text[a:b])) <= 1:
@@ -183,6 +186,12 @@ def break_scores(text):
         # 다음 낱말이 짧은 꾸밈말(단·잃은 등 ~ㄴ/은/는/을)이면 앞 목적어와 붙여 둠 ("계급장을 단")
         if nxt and nxt[-1].tag == "ETM" and len(norm(text[spans[wi + 1][0]:spans[wi + 1][1]])) <= 2:
             sc -= 3.5
+        # 다음 낱말이 짧은 연결 동사(당겨·적셔 ~)면 앞 목적어와 붙임 ("활을 당겨") (2026-12-18)
+        if nxt and nxt[-1].tag == "EC" and len(norm(text[spans[wi + 1][0]:spans[wi + 1][1]])) <= 2:
+            sc -= 3
+        # 따옴표를 연 짧은 말은 닫힐 때까지 붙임 ("“절대 / 항복하지" 방지)
+        if re.match(r"[“\"‘']", text[a:b]) and not re.search(r"[”\"’']$", text[a:b][1:]):
+            sc -= 4
         # 숫자 덩어리는 끊지 않음 ("1만 4천 명", "12월 23일")
         cur_w, nxt_w = text[a:b], (text[spans[wi + 1][0]:spans[wi + 1][1]] if wi + 1 < len(spans) else "")
         if re.search(r"\d", cur_w) and (re.match(r"\d", nxt_w) or nxt_w in ("명", "명이", "명을", "개", "발", "번", "척")):
@@ -250,6 +259,9 @@ def build(ep, audio=None):
     ep_dir = os.path.join(ROOT, "episodes", ep)
     sc = json.load(open(os.path.join(ep_dir, "script.json"), encoding="utf-8"))
     tm = json.load(open(os.path.join(ep_dir, "timing.json")))
+    global MIN_C, GOOD_LO, GOOD_HI, MAX_C
+    if sc.get("sub_len") == "short":
+        MIN_C, GOOD_LO, GOOD_HI, MAX_C = SHORT
     says = [l["say"].strip() for l in sc["lines"]]
     src, ratio = "alignment", None
     if os.path.exists(os.path.join(ep_dir, "alignment.json")):

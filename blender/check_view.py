@@ -60,6 +60,7 @@ def center(o):
 lines, bad = [], 0
 for f, names in checks:
     sc.frame_set(int(f))
+    cam = sc.camera  # 컷마다 카메라가 바뀜 (타임라인 마커)
     dg = bpy.context.evaluated_depsgraph_get()
     for n in names:
         o = bpy.data.objects.get(n)
@@ -95,7 +96,7 @@ for f, names in checks:
             hit, loc, _n, _i, hobj, _m = sc.ray_cast(dg, start, d.normalized(), distance=left)
             if not hit:
                 break
-            if hobj.name in own or hobj.hide_render or hobj.name.startswith(("Fog", "Cloud", "Ghost", "Sea")):
+            if hobj.name in own or hobj.hide_render or hobj.name.startswith(("Fog", "Cloud", "Ghost", "Sea", "Gas")):
                 step = (loc - start).length + 0.05
                 start, left = loc + d.normalized() * 0.05, left - step
                 if left <= 0:

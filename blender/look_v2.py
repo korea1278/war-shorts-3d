@@ -11,6 +11,8 @@ import math
 def _bevel(o):
     if o.type != "MESH" or o.data is None:
         return
+    if o.get("nobevel") or o.name.startswith(("Gas", "Cloud")):
+        return
     if any(m.type in ("SKIN", "ARMATURE", "OCEAN", "PARTICLE_SYSTEM", "BEVEL") for m in o.modifiers):
         return
     if len(o.data.polygons) > 4000 or len(o.data.polygons) < 4:
@@ -43,7 +45,7 @@ def _cam_light(cam, name, loc, energy, size, color):
     return ob
 
 
-def _saturate(f=1.6):
+def _saturate(f=1.6, light=1.15):
     import colorsys
     for mt in bpy.data.materials:
         if not mt.use_nodes:
@@ -52,11 +54,11 @@ def _saturate(f=1.6):
             if n.type == "BSDF_PRINCIPLED":
                 c = n.inputs["Base Color"].default_value
                 h, l, s_ = colorsys.rgb_to_hls(c[0], c[1], c[2])
-                r, g, b = colorsys.hls_to_rgb(h, min(1, l * 1.15), min(1, s_ * f))
+                r, g, b = colorsys.hls_to_rgb(h, min(1, l * light), min(1, s_ * f))
                 n.inputs["Base Color"].default_value = (r, g, b, 1)
 
 
-def _sky(w, top=(0.20, 0.36, 0.70), horizon=(0.62, 0.74, 0.90), strength=1.0):
+def _sky(w, top=(0.12, 0.26, 0.62), horizon=(0.5, 0.62, 0.8), strength=0.8):
     """바탕을 위는 파랗고 아래는 옅은 하늘 그라데이션으로 (인물 따뜻한 색과 대비)."""
     nt = w.node_tree
     bg = nt.nodes.get("Background")
@@ -75,12 +77,14 @@ def _sky(w, top=(0.20, 0.36, 0.70), horizon=(0.62, 0.74, 0.90), strength=1.0):
 def apply(sc, key=350, ambient=1.0, night=False):
     for o in list(bpy.data.objects):
         _bevel(o)
-    _saturate()
+    _saturate(sc.get("sat", 1.6), sc.get("light", 1.15))
     w = sc.world
     if w and w.use_nodes:
         bg = w.node_tree.nodes.get("Background")
         if bg:
-            if night:
+            if sc.get("own_sky"):
+                pass
+            elif night:
                 _sky(w, (0.03, 0.06, 0.16), (0.10, 0.16, 0.30), 1.0)
             else:
                 _sky(w)
@@ -92,12 +96,12 @@ def apply(sc, key=350, ambient=1.0, night=False):
                     if n.type == "PRINCIPLED_VOLUME":
                         n.inputs["Density"].default_value *= 0.4
     cam = sc.camera
-    if cam:
+    if cam and not sc.get("own_lights"):  # 컷마다 카메라가 바뀌는 장면은 자체 조명(own_lights)
         _cam_light(cam, "LookKey", (-2.2, 2.0, 0.5), key, 3.0, (1.0, 0.95, 0.88))
         _cam_light(cam, "LookFill", (2.5, -0.5, 0.5), key * 0.12, 4.0, (0.80, 0.88, 1.0))
         _cam_light(cam, "LookRim", (0.0, 3.5, -12.0), key * 1.6, 2.0, (0.85, 0.95, 1.0))
     try:
-        sc.view_settings.look = "AgX - High Contrast"
+        sc.view_settings.look = sc.get("agx_look", "AgX - High Contrast")
     except Exception:
         pass
-    sc.view_settings.exposure = 0.0
+    sc.view_settings.exposure = sc.get("exposure", 0.0)
