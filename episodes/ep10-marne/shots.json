@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1558,
+ "shots": [
+  {
+   "key": "00_ep10_marne",
+   "shot": "ep10_marne",
+   "frames": 1558,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
