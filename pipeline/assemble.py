@@ -230,7 +230,7 @@ def build_audio(sc, tm, shots, total, ep_dir, out):
         return float(ref)
 
     # 배경음악: 나레이션보다 24dB 작게, 구간마다 곡 교체
-    bg = [(n, line_t(t)) for n, t in sc["bgm"]]
+    bg = [(n if n in loud else "tension", line_t(t)) for n, t in sc["bgm"]]  # 없는 곡 이름은 tension으로 (10편 'march' 오류)
     for k, (name, t0) in enumerate(bg):
         t1 = bg[k + 1][1] + 1.0 if k + 1 < len(bg) else total
         add(os.path.join(AUD, f"{name}.mp3"), f"b{k}", (L + mx["bgm"]) - loud[name], t0, t1, loop=True, fade=1.2)
