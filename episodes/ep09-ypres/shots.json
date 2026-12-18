@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1538,
+ "shots": [
+  {
+   "key": "00_ep09_ypres",
+   "shot": "ep09_ypres",
+   "frames": 1538,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
