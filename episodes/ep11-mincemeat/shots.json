@@ -1,0 +1,13 @@
+{
+ "fps": 30,
+ "total_frames": 1606,
+ "shots": [
+  {
+   "key": "00_ep11_mincemeat",
+   "shot": "ep11_mincemeat",
+   "frames": 1606,
+   "start_frame": 0,
+   "first_line": 0
+  }
+ ]
+}
