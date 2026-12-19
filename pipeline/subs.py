@@ -186,6 +186,12 @@ def break_scores(text):
         # 다음 낱말이 짧은 꾸밈말(단·잃은 등 ~ㄴ/은/는/을)이면 앞 목적어와 붙여 둠 ("계급장을 단")
         if nxt and nxt[-1].tag == "ETM" and len(norm(text[spans[wi + 1][0]:spans[wi + 1][1]])) <= 2:
             sc -= 3.5
+        # '실어 나를'처럼 -어/-아 뒤에 동사가 바로 오면 붙임 (10편 "실어 / 나를 수" 방지)
+        if tag == "EC" and form in ("어", "아", "여", "어서", "아서") and nxt and nxt[0].tag.startswith("VV"):
+            sc -= 4
+        # 꾸밈 동사 하나만 남는 '전조등을 / 켠 택시'는 목적어와 붙임
+        if nxt and len(nxt) >= 2 and nxt[0].tag.startswith("VV") and nxt[1].tag == "ETM" and tag == "JKO":
+            sc -= 3
         # 다음 낱말이 짧은 연결 동사(당겨·적셔 ~)면 앞 목적어와 붙임 ("활을 당겨") (2026-12-18)
         if nxt and nxt[-1].tag == "EC" and len(norm(text[spans[wi + 1][0]:spans[wi + 1][1]])) <= 2:
             sc -= 3
@@ -219,7 +225,7 @@ def chunk_line(words, text):
     def cost(i, j):
         L = blen(i, j)
         c = 0.0
-        if L > MAX_C and j - i > 1 and MAX_C <= 10 and L <= MAX_C + 4 and all(sc[k] <= -3.5 for k in range(i, j - 1)):
+        if L > MAX_C and j - i > 1 and MAX_C <= 10 and L <= MAX_C + 4 and all(sc[k] <= -3 for k in range(i, j - 1)):
             c += (L - MAX_C) * 3  # 짧은 자막: 날짜·'방독 두건'처럼 끊으면 안 되는 덩어리는 14자까지 허용 (2026-12-18)
         elif L > MAX_C and j - i > 1:
             c += 500 + (L - MAX_C) * 50  # 사실상 금지
@@ -228,7 +234,7 @@ def chunk_line(words, text):
         elif L < GOOD_LO:
             c += (GOOD_LO - L) * (0.6 if j == n else 1.2)
         if L < MIN_C and n > 1:
-            c += 8
+            c += 8 if (MAX_C > 10 or L < 3) else 2.5  # 짧은 자막: '그래도'·'손목에' 같은 3자 덩어리는 조금만 벌점
         if j < n:
             c -= sc[j - 1] * 2.2
         return c

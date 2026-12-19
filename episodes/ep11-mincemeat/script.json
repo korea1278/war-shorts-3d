@@ -1,0 +1,144 @@
+{
+ "id": "ep11-mincemeat",
+ "title": [
+  "{시신 한 구}가",
+  "[히틀러]를 속였다"
+ ],
+ "voice": "0mlAtfsvMzFpppUuNWkV",
+ "model": "eleven_v3",
+ "tail": 1.6,
+ "look": 2,
+ "sub_len": "short",
+ "pause": 0.18,
+ "mix": {
+  "bgm": -21,
+  "amb": -25,
+  "sfx": -20,
+  "whoosh": -24,
+  "lufs": -14
+ },
+ "whoosh": [
+  2,
+  6,
+  9,
+  11
+ ],
+ "ambience": "sea_dawn",
+ "sfx_gen": {
+  "sea_dawn": "calm sea at dawn, gentle waves lapping on a wooden boat, distant seagulls, no music, no voices",
+  "waves": "small waves splashing against a floating object close up, water sloshing, no music, no voices",
+  "paper": "old paper letter unfolded and rustling close up, no music, no voices",
+  "sub": "submarine surfacing at night, water rushing off the hull, hiss of air, no music, no voices"
+ },
+ "bgm": [
+  [
+   "drone",
+   0
+  ],
+  [
+   "tension",
+   "L4"
+  ],
+  [
+   "somber",
+   "L11"
+  ]
+ ],
+ "lines": [
+  {
+   "say": "만약 새벽 바다에서, 가방을 손목에 찬 장교가 떠밀려 왔다면?",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "waves",
+     "at": 0.0,
+     "dur": 3.0,
+     "db": -3
+    }
+   ],
+   "shot": "ep11_mincemeat"
+  },
+  {
+   "say": "천구백사십삼 년 사월 삼십 일, 스페인 우엘바 앞바다.",
+   "t": "1943년 4월 30일, 스페인 우엘바 앞바다.",
+   "ov": [
+    {
+     "type": "tag",
+     "text": "1943년 4월 30일 | 스페인 우엘바"
+    }
+   ]
+  },
+  {
+   "say": "어부가 건진 가방 속에는, 영국군 장군의 비밀 편지가 들어 있었습니다."
+  },
+  {
+   "say": "연합군이 그리스와 사르데냐에 상륙한다는 내용이었죠.",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "paper",
+     "at": 0.1,
+     "dur": 1.5
+    }
+   ]
+  },
+  {
+   "say": "스페인은 이 편지를 몰래 독일 정보부에 넘겼고,"
+  },
+  {
+   "say": "독일군은 그리스와 사르데냐 쪽으로 병력을 보냈습니다."
+  },
+  {
+   "say": "그런데 이 모든 게, 영국 정보부가 꾸민 가짜였습니다.",
+   "ov": [
+    {
+     "type": "punch",
+     "text": "전부 가짜!",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "say": "시신은 영국 잠수함이 밤바다에 몰래 띄워 보낸 거였고,",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "sub",
+     "at": 0.0,
+     "dur": 3.0
+    }
+   ]
+  },
+  {
+   "say": "주머니엔 약혼녀 사진과 극장표까지 넣어, 진짜 장교처럼 꾸몄거든요."
+  },
+  {
+   "say": "진짜 목표는 시칠리아.",
+   "ov": [
+    {
+     "type": "punch",
+     "text": "진짜 목표: 시칠리아"
+    }
+   ]
+  },
+  {
+   "say": "그해 칠월, 연합군은 시칠리아에 상륙합니다.",
+   "t": "그해 7월, 연합군은 시칠리아에 상륙합니다."
+  },
+  {
+   "say": "가짜 장교의 진짜 주인은, 웨일스 출신 노숙인 글린도어 마이클."
+  },
+  {
+   "say": "그의 이름은 오십오 년이 지나서야, 묘비에 새겨졌습니다.",
+   "t": "그의 이름은 55년이 지나서야, 묘비에 새겨졌습니다."
+  },
+  {
+   "say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.",
+   "ov": [
+    {
+     "type": "cta"
+    }
+   ]
+  }
+ ]
+}
