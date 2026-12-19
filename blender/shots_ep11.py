@@ -134,7 +134,7 @@ def ep11_mincemeat(frames=1900, cues=None):
     lib.world((0.5, 0.55, 0.65), 1.0)
     import look_v2
     sc["own_sky"] = 1
-    look_v2._sky(sc.world, top=(0.18, 0.3, 0.6), horizon=(1.0, 0.62, 0.38), strength=0.9)  # 새벽: 아래는 주황, 위는 파랑
+    look_v2._sky(sc.world, top=(0.18, 0.3, 0.6), horizon=(0.95, 0.66, 0.5), strength=0.9)  # 새벽: 아래는 주황, 위는 파랑
     bgs = sc.world.node_tree.nodes["Background"].inputs[1]
 
     # ---- 해: 새벽(주황 낮은 해) · 7문장 밤(푸른 달빛) · 10문장 한낮 · 11~ 노을 ----
@@ -157,7 +157,12 @@ def ep11_mincemeat(frames=1900, cues=None):
 
     # ==== S: 새벽 바다 — 떠 있는 장교 · 사슬로 묶인 가방 · 어선과 어부 ====
     sea = lib.ocean(size=320, wave=0.5, choppy=0.8, frames=frames, color=(0.02, 0.07, 0.12), res=10, spatial=40)
-    sea.location = (-40, 30, 0)
+    sea.location = (-200, -150, 0)  # 오션 모디파이어는 물체 위치에서 +x·+y 쪽으로 펼쳐짐
+    sp_ = sea.data.materials[0].node_tree.nodes["Principled BSDF"]  # 하늘빛을 덜 비추는 짙은 파란 바다 (모래처럼 보이지 않게)
+    sp_.inputs["Base Color"].default_value = (0.01, 0.1, 0.18, 1)
+    sp_.inputs["Roughness"].default_value = 0.28
+    sp_.inputs["Specular IOR Level"].default_value = 0.25
+    sea["nobevel"] = 1
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 120, -0.6))
     beach = bpy.context.object
     beach.scale = (300, 60, 1)
@@ -177,7 +182,7 @@ def ep11_mincemeat(frames=1900, cues=None):
         Hm._bone_attach(vest, body, "spine")
     Hm.pose(body, "hands_up", 1, {"head": (20, 0, 0)})
     body.rotation_euler = (math.radians(-86), 0, math.radians(20))
-    body.location = (0, 0, 0.08)
+    body.location = (0, 0, -0.06)  # 반쯤 잠김
     bpy.context.view_layer.update()
     sc.frame_set(1)
     hand = body.matrix_world @ body.pose.bones["hand.L"].head
