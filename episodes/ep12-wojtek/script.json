@@ -1,0 +1,145 @@
+{
+ "id": "ep12-wojtek",
+ "title": [
+  "포탄 나르는",
+  "{곰 병사} [보이텍]"
+ ],
+ "voice": "0mlAtfsvMzFpppUuNWkV",
+ "model": "eleven_v3",
+ "tail": 1.6,
+ "look": 2,
+ "sub_len": "short",
+ "pause": 0.18,
+ "mix": {
+  "bgm": -21,
+  "amb": -25,
+  "sfx": -20,
+  "whoosh": -24,
+  "lufs": -14
+ },
+ "whoosh": [
+  1,
+  4,
+  7,
+  11
+ ],
+ "ambience": "battle_far",
+ "sfx_gen": {
+  "battle_far": "distant artillery battle in mountains, far booms and rumble, wind, no music, no voices",
+  "shells": "wooden ammunition crate set down heavily, metal shells clank inside, close, no music, no voices",
+  "stamp": "rubber stamp slammed on paper on a wooden desk, single thump, no music, no voices",
+  "guns": "artillery guns firing a salvo nearby, deep booms with echo in mountains, no music, no voices"
+ },
+ "bgm": [
+  [
+   "tension",
+   0
+  ],
+  [
+   "drone",
+   "L7"
+  ],
+  [
+   "somber",
+   "L11"
+  ]
+ ],
+ "lines": [
+  {
+   "say": "만약 포탄 상자를 나르는 당신 옆 전우가, 곰이라면?",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "shells",
+     "at": 0.0,
+     "dur": 2.5,
+     "db": -2
+    }
+   ],
+   "shot": "ep12_wojtek"
+  },
+  {
+   "say": "천구백사십사 년 오월, 이탈리아 몬테카시노.",
+   "t": "1944년 5월, 이탈리아 몬테카시노.",
+   "ov": [
+    {
+     "type": "tag",
+     "text": "1944년 5월 | 몬테카시노"
+    }
+   ]
+  },
+  {
+   "say": "폴란드군 이십이 포병 보급 중대에는, 진짜 곰 병사가 있었습니다.",
+   "t": "폴란드군 22포병보급중대에는, 진짜 곰 병사가 있었습니다."
+  },
+  {
+   "say": "이름은 보이텍. 이란에서 데려온 새끼곰이었죠."
+  },
+  {
+   "say": "그런데 이탈리아로 가는 배에는, 동물을 태울 수 없었습니다."
+  },
+  {
+   "say": "그래서 병사들은, 곰을 정식 이등병으로 입대시켰습니다.",
+   "ov": [
+    {
+     "type": "punch",
+     "text": "이등병 보이텍"
+    }
+   ],
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "stamp",
+     "at": 0.6,
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "say": "군번과 봉급 장부까지 받은 곰이었죠."
+  },
+  {
+   "say": "전투가 시작되자 보이텍은, 전우들을 따라 포탄 상자를 날랐습니다.",
+   "fx": [
+    {
+     "type": "sfx",
+     "name": "guns",
+     "at": 0.0,
+     "dur": 3.0
+    }
+   ]
+  },
+  {
+   "say": "보통 네 명이 드는 사십오 킬로그램짜리 상자를, 두 발로 서서요.",
+   "t": "보통 네 명이 드는 45kg짜리 상자를, 두 발로 서서요.",
+   "ov": [
+    {
+     "type": "count",
+     "from": 0,
+     "to": 45,
+     "suf": "kg"
+    }
+   ]
+  },
+  {
+   "say": "한 번도 떨어뜨리지 않았다고 전해집니다."
+  },
+  {
+   "say": "보이텍은 상병으로 진급했고, 포탄을 든 곰은 부대 마크가 됐습니다."
+  },
+  {
+   "say": "전쟁이 끝나고, 그는 스코틀랜드 에든버러 동물원에서 살았죠."
+  },
+  {
+   "say": "옛 전우들은 철창 너머로, 폴란드어로 말을 걸었다고 합니다."
+  },
+  {
+   "say": "이런 전쟁 속 실화 더 보시려면 구독해 주세요.",
+   "ov": [
+    {
+     "type": "cta"
+    }
+   ]
+  }
+ ]
+}

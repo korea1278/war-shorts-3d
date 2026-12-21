@@ -51,7 +51,7 @@ def _skel():
     return v, e
 
 
-UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33), "jp": (0.36, 0.34, 0.2), "civ": (0.3, 0.35, 0.45), "ukcdo": (0.4, 0.36, 0.22), "de2": (0.34, 0.37, 0.34), "fr": (0.13, 0.19, 0.42), "drv": (0.12, 0.12, 0.15)}
+UNIFORM = {"uk": (0.42, 0.37, 0.22), "de": (0.33, 0.36, 0.33), "jp": (0.36, 0.34, 0.2), "civ": (0.3, 0.35, 0.45), "ukcdo": (0.4, 0.36, 0.22), "de2": (0.34, 0.37, 0.34), "fr": (0.13, 0.19, 0.42), "drv": (0.12, 0.12, 0.15), "pl": (0.4, 0.34, 0.2)}
 
 
 def _mat(name, col, rough=0.8, emit=None, es=0.0):
@@ -220,6 +220,15 @@ def human(name, side="uk", loc=(0, 0, 0), rot_z=0.0, skin=(0.78, 0.58, 0.45), ri
         face[-1].scale = (1.0, 0.55, 1)
         face[-1].rotation_euler.x = math.radians(12)
         face[-1].data.materials.append(dark)
+    elif side == "pl":  # 2차대전 폴란드 2군단(영국식 전투복) — 접시 모양 브로디 철모
+        hm = _mat(name + "Brodie", (0.28, 0.3, 0.2), 0.7)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.12, location=(0, 0.0, 1.76))
+        face.append(bpy.context.object)
+        face[-1].scale = (1.0, 1.05, 0.55)
+        face[-1].data.materials.append(hm)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.19, depth=0.012, location=(0, 0.0, 1.745))
+        face.append(bpy.context.object)
+        face[-1].data.materials.append(hm)
     elif side == "drv":  # 1914 택시 기사 챙 모자
         bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.108, depth=0.06, location=(0, 0.005, 1.765))
         face.append(bpy.context.object)
