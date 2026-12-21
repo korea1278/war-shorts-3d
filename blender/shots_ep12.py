@@ -93,10 +93,19 @@ def bear(name, loc, size=1.0, fur=None, muzzle=None, black=None, crate=False, wo
     return P
 
 
-def bear_walk(P, path, f0, f1, step=9, swing=22):
-    """경로를 따라 걷기 (다리 번갈아 흔들기 + 몸 들썩임)"""
+def bear_walk(P, path, f0, f1, step=9, swing=22, gz=None):
+    """경로를 따라 걷기 (다리 번갈아 흔들기). gz가 있으면 걸음마다 땅 높이에 발을 맞춤(공중에 뜨지 않게)"""
     root = P["root"]
-    key(root, "location", [(f0, V(path[0])), (f1, V(path[1]))], "LINEAR")
+    a, b = V(path[0]), V(path[1])
+    if gz is None:
+        key(root, "location", [(f0, a), (f1, b)], "LINEAR")
+    else:
+        kv = []
+        for f in list(range(f0, f1, 3)) + [f1]:
+            t = (f - f0) / max(1, f1 - f0)
+            p = a.lerp(b, t)
+            kv.append((f, V((p.x, p.y, gz(p.x, p.y)))))
+        key(root, "location", kv, "LINEAR")
     k = 0
     for f in range(f0, f1 + 1, step):
         s = 1 if k % 2 else -1
@@ -185,6 +194,9 @@ def ep12_wojtek(frames=1800, cues=None):
     g = lib.ground(size=120, slope=0.12, noise=1.0, color=(0.3, 0.28, 0.2), detail=120, seed=12)
     for o in (g,):
         o["nobevel"] = 1
+    def gz(x, y):
+        return lib.ground_height(g, x, y)
+
     lib.rocks(g, n=30, area=(-16, 16, -12, 30), seed=12, avoid=lambda y: 0.0)
     bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=70, depth=55, location=(0, 150, 20))
     mt = bpy.context.object
@@ -218,9 +230,6 @@ def ep12_wojtek(frames=1800, cues=None):
             fe.default_value = v
             fe.keyframe_insert("default_value", frame=ff)
 
-    def gz(x, y):
-        return lib.ground_height(g, x, y)
-
     # 폴란드군 병사 (브로디 철모) — 곰 둘레
     sold = []
     for k, (x, y, ps) in enumerate([(-1.6, -1.0, "stand"), (1.5, -0.6, "carry"), (-2.4, 1.2, "carry"), (2.4, 1.6, "stand")]):
@@ -229,14 +238,14 @@ def ep12_wojtek(frames=1800, cues=None):
         sold.append(s_)
     W = bear("Wojtek", (0, 3.2, gz(0, 3.2)), fur=fur, muzzle=muzzle, black=black, crate=True, wood=wood)
     f0 = 1
-    bear_walk(W, ((0, 3.2, gz(0, 3.2)), (0, 1.0, gz(0, 1))), f0, C.end(0) + 10)
+    bear_walk(W, ((0, 3.2, 0), (0, 1.0, 0)), f0, C.end(0) + 10, gz=gz)
     bear_still(W, C.start(1))
     for o in W["crate_parts"]:  # 2~6문장에는 상자 없이 서 있음
         M.hide_from(o, C.start(2))
         M.hide_until(o, f7)
     f8 = C.start(8)
     key(W["root"], "location", [(f7 - 1, V((0, 1.0, gz(0, 1))))])
-    bear_walk(W, ((0.5, 9.0, gz(0.5, 9)), (1.6, -5.0, gz(1.6, -5))), f7, C.end(9) + 10)
+    bear_walk(W, ((0.5, 9.0, 0), (1.6, -5.0, 0)), f7, C.end(9) + 10, gz=gz)
     # 네 명이 드는 상자 (비교) — 곰 옆
     four = []
     cx, cy = -3.6, -2.0
