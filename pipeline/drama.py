@@ -10,6 +10,7 @@ ep, cdir, out = sys.argv[1:4]
 D = os.path.join(A.ROOT, "episodes", ep)
 sc, tm, ed = (json.load(open(os.path.join(D, f), encoding="utf-8")) for f in ("script.json", "timing.json", "edit.json"))
 sc["title"] = ed.get("title", sc["title"])  # 제목만 고칠 때 목소리를 다시 만들지 않게
+for _k, _v in ed.get("tags", {}).items(): sc["lines"][int(_k) - 1].setdefault("ov", []).append({"type": "tag", "text": _v})
 FPS, W, H, total = 30, 1080, 1920, tm["total"]
 # 자막: 낱말 발화 시각 + 정해 둔 끊기
 says = [l["say"] for l in sc["lines"]]
