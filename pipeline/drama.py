@@ -9,6 +9,7 @@ import assemble as A, subs as S
 ep, cdir, out = sys.argv[1:4]
 D = os.path.join(A.ROOT, "episodes", ep)
 sc, tm, ed = (json.load(open(os.path.join(D, f), encoding="utf-8")) for f in ("script.json", "timing.json", "edit.json"))
+sc["title"] = ed.get("title", sc["title"])  # 제목만 고칠 때 목소리를 다시 만들지 않게
 FPS, W, H, total = 30, 1080, 1920, tm["total"]
 # 자막: 낱말 발화 시각 + 정해 둔 끊기
 says = [l["say"] for l in sc["lines"]]
@@ -68,7 +69,9 @@ for n in range(N):
 p.stdin.close(); assert p.wait() == 0
 # 소리: 나레이션 -20.5 LUFS 기준
 au = os.path.join(A.ROOT, "assets", "audio")
-wind = f"[2:a]volume=-21dB,volume='if(between(t,{st[4]},{st[5]}),0.12,if(gt(t,{st[6]}),0.25,1))':eval=frame[w];"
+wv = ed.get("wind", [1, 1, 1, 1, .12, 1, .25, .25])  # 컷마다 바람 소리 비율
+we = "+".join(f"{v}*between(t,{st[i]},{st[i + 1] - .001})" for i, v in enumerate(wv))
+wind = f"[2:a]volume=-21dB,volume='{we}':eval=frame[w];"
 fl = (f"[0:a]apad,atrim=0:{total},asplit[n][k];[1:a]volume=-20dB,atrim=0:{total},afade=t=in:d=2,afade=t=out:st={total-2}:d=2[b0];"
       f"[b0][k]sidechaincompress=threshold=0.03:ratio=2.5:attack=80:release=600[b];" + wind +
       f"[n][b][w]amix=inputs=3:normalize=0,atrim=0:{total},loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,volume=2.6dB,alimiter=limit=0.84:level=0[o]")
