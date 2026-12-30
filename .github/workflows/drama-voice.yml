@@ -21,7 +21,8 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           EP: ${{ github.ref_name }}
-        run: python pipeline/tts.py "$EP"
+        run: |
+          if [ -d "episodes/$EP" ]; then python pipeline/tts.py "$EP"; else for d in episodes/$EP-*/; do python pipeline/tts.py "$(basename "$d")"; done; fi
       - run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add -f episodes
